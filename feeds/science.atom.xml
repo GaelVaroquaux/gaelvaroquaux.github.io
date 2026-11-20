@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><title>Gaël Varoquaux - science</title><link href="https://gael-varoquaux.info/" rel="alternate"></link><link href="https://gael-varoquaux.info/feeds/science.atom.xml" rel="self"></link><id>https://gael-varoquaux.info/</id><updated>2026-11-20T00:00:00+01:00</updated><entry><title>What knowledge do AIs mediate: consolidated, statistical, or social?</title><link href="https://gael-varoquaux.info/science/what-knowledge-do-ais-mediate-consolidated-statistical-or-social.html" rel="alternate"></link><published>2026-11-20T00:00:00+01:00</published><updated>2026-11-20T00:00:00+01:00</updated><author><name>Gaël Varoquaux</name></author><id>tag:gael-varoquaux.info,2026-11-20:/science/what-knowledge-do-ais-mediate-consolidated-statistical-or-social.html</id><summary type="html">&lt;!-- .. image:: ../science/attachments/curious_robot_exploring_knowledge_holograms.png
-   :align: right
-   :width: 50 %
-   :class: small
-   :alt: Image generated with ChatGPT, with the prompt "Please generate an image to illustrate 'What knowledge does AI carry: consolidated, statistical, or social?'; use a friendly robot and other elements; do your image futuristic and not on a white background" --&gt;
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Gaël Varoquaux - science</title><link href="https://gael-varoquaux.info/" rel="alternate"></link><link href="https://gael-varoquaux.info/feeds/science.atom.xml" rel="self"></link><id>https://gael-varoquaux.info/</id><updated>2026-11-20T00:00:00+01:00</updated><entry><title>What knowledge do AIs mediate: consolidated, statistical, or social?</title><link href="https://gael-varoquaux.info/science/what-knowledge-do-ais-mediate-consolidated-statistical-or-social.html" rel="alternate"></link><published>2026-11-20T00:00:00+01:00</published><updated>2026-11-20T00:00:00+01:00</updated><author><name>Gaël Varoquaux</name></author><id>tag:gael-varoquaux.info,2026-11-20:/science/what-knowledge-do-ais-mediate-consolidated-statistical-or-social.html</id><summary type="html">&lt;img alt="Image generated with ChatGPT, with the prompt &amp;quot;Please generate an image to illustrate 'What knowledge does AI carry: consolidated, statistical, or social?'; use a friendly robot and other elements; do your image futuristic and not on a white background&amp;quot;" class="small align-right" src="../science/attachments/curious_robot_exploring_knowledge_holograms.png" style="width: 50%;" /&gt;
 &lt;p&gt;Language models, the latest wave of AI, excel at interpretation more than at
 certainties. Their fuzziness is detrimental to simple truths, but it yields
 knowledge machines that embrace complexity and cultural lenses.&lt;/p&gt;
@@ -12,11 +8,7 @@ knowledge machines that embrace complexity and cultural lenses.&lt;/p&gt;
 &lt;p class="last"&gt;This post was originally published in French as part of my scientific
 chronicle in &lt;a class="reference external" href="https://www.lesechos.fr/idees-debats/sciences-prospective/quelle-connaissance-porte-lia-consolidee-statistique-ou-sociale-2217125"&gt;Les Echos&lt;/a&gt;.&lt;/p&gt;
 &lt;/div&gt;
-&lt;p&gt;Computers …&lt;/p&gt;</summary><content type="html">&lt;!-- .. image:: ../science/attachments/curious_robot_exploring_knowledge_holograms.png
-   :align: right
-   :width: 50 %
-   :class: small
-   :alt: Image generated with ChatGPT, with the prompt "Please generate an image to illustrate 'What knowledge does AI carry: consolidated, statistical, or social?'; use a friendly robot and other elements; do your image futuristic and not on a white background" --&gt;
+&lt;p&gt;Computers …&lt;/p&gt;</summary><content type="html">&lt;img alt="Image generated with ChatGPT, with the prompt &amp;quot;Please generate an image to illustrate 'What knowledge does AI carry: consolidated, statistical, or social?'; use a friendly robot and other elements; do your image futuristic and not on a white background&amp;quot;" class="small align-right" src="../science/attachments/curious_robot_exploring_knowledge_holograms.png" style="width: 50%;" /&gt;
 &lt;p&gt;Language models, the latest wave of AI, excel at interpretation more than at
 certainties. Their fuzziness is detrimental to simple truths, but it yields
 knowledge machines that embrace complexity and cultural lenses.&lt;/p&gt;
