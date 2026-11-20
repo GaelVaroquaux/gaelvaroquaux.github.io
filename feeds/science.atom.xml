@@ -1,5 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><title>Gaël Varoquaux - science</title><link href="https://gael-varoquaux.info/" rel="alternate"></link><link href="https://gael-varoquaux.info/feeds/science.atom.xml" rel="self"></link><id>https://gael-varoquaux.info/</id><updated>2026-10-10T00:00:00+02:00</updated><entry><title>How much plagiarism is there in the mathematical genius of big AI?</title><link href="https://gael-varoquaux.info/science/how-much-plagiarism-is-there-in-the-mathematical-genius-of-big-ai.html" rel="alternate"></link><published>2026-10-10T00:00:00+02:00</published><updated>2026-10-10T00:00:00+02:00</updated><author><name>Gaël Varoquaux</name></author><id>tag:gael-varoquaux.info,2026-10-10:/science/how-much-plagiarism-is-there-in-the-mathematical-genius-of-big-ai.html</id><summary type="html">&lt;img alt="" class="small align-right" src="https://gael-varoquaux.info/science/attachments/plagiarism_maths.jpg" style="width: 50%;" /&gt;
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Gaël Varoquaux - science</title><link href="https://gael-varoquaux.info/" rel="alternate"></link><link href="https://gael-varoquaux.info/feeds/science.atom.xml" rel="self"></link><id>https://gael-varoquaux.info/</id><updated>2026-11-20T00:00:00+01:00</updated><entry><title>What knowledge do AIs mediate: consolidated, statistical, or social?</title><link href="https://gael-varoquaux.info/science/what-knowledge-do-ais-mediate-consolidated-statistical-or-social.html" rel="alternate"></link><published>2026-11-20T00:00:00+01:00</published><updated>2026-11-20T00:00:00+01:00</updated><author><name>Gaël Varoquaux</name></author><id>tag:gael-varoquaux.info,2026-11-20:/science/what-knowledge-do-ais-mediate-consolidated-statistical-or-social.html</id><summary type="html">&lt;!-- .. image:: ../science/attachments/curious_robot_exploring_knowledge_holograms.png
+   :align: right
+   :width: 50 %
+   :class: small
+   :alt: Image generated with ChatGPT, with the prompt "Please generate an image to illustrate 'What knowledge does AI carry: consolidated, statistical, or social?'; use a friendly robot and other elements; do your image futuristic and not on a white background" --&gt;
+&lt;p&gt;Language models, the latest wave of AI, excel at interpretation more than at
+certainties. Their fuzziness is detrimental to simple truths, but it yields
+knowledge machines that embrace complexity and cultural lenses.&lt;/p&gt;
+&lt;div class="admonition note"&gt;
+&lt;p class="first admonition-title"&gt;Note&lt;/p&gt;
+&lt;p class="last"&gt;This post was originally published in French as part of my scientific
+chronicle in &lt;a class="reference external" href="https://www.lesechos.fr/idees-debats/sciences-prospective/quelle-connaissance-porte-lia-consolidee-statistique-ou-sociale-2217125"&gt;Les Echos&lt;/a&gt;.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Computers …&lt;/p&gt;</summary><content type="html">&lt;!-- .. image:: ../science/attachments/curious_robot_exploring_knowledge_holograms.png
+   :align: right
+   :width: 50 %
+   :class: small
+   :alt: Image generated with ChatGPT, with the prompt "Please generate an image to illustrate 'What knowledge does AI carry: consolidated, statistical, or social?'; use a friendly robot and other elements; do your image futuristic and not on a white background" --&gt;
+&lt;p&gt;Language models, the latest wave of AI, excel at interpretation more than at
+certainties. Their fuzziness is detrimental to simple truths, but it yields
+knowledge machines that embrace complexity and cultural lenses.&lt;/p&gt;
+&lt;div class="admonition note"&gt;
+&lt;p class="first admonition-title"&gt;Note&lt;/p&gt;
+&lt;p class="last"&gt;This post was originally published in French as part of my scientific
+chronicle in &lt;a class="reference external" href="https://www.lesechos.fr/idees-debats/sciences-prospective/quelle-connaissance-porte-lia-consolidee-statistique-ou-sociale-2217125"&gt;Les Echos&lt;/a&gt;.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Computers manipulate and store information. Seeing them as tools for
+knowledge is a natural step, especially with AI. Indeed, a long tradition of
+knowledge engineering led the AI “Watson” to victory in 2011 on the TV game
+show “Jeopardy”, answering convoluted trivia questions.&lt;/p&gt;
+&lt;div class="section" id="from-knowledge-carried-by-logic-to-analogies"&gt;
+&lt;h2&gt;From knowledge carried by logic to analogies&lt;/h2&gt;
+&lt;p&gt;Watson relied on knowledge bases: large registries accumulating
+established facts. But to be useful, a catalog must be given structure.
+Answering a question requires connecting its statement to known facts.
+For this, knowledge engineering uses logic, inferring, for example, that,
+as Vincent van Gogh was born in the Netherlands, he had Dutch
+nationality. The advantage of logic is that it does not make things up.
+Statements are either true or false, and symbolic AI –based on logic– invents nothing. The
+heavy task of consolidating knowledge falls on the human who fills in the
+knowledge base.&lt;/p&gt;
+&lt;p&gt;But the AI of language models proceeds by analogy more than by logic.
+These AIs write, generating new texts. They can “hallucinate” facts that do
+not exist. Their relationship to knowledge is more complicated, which has led
+some to see in these AIs an “epistemological bankruptcy”.&lt;/p&gt;
+&lt;p&gt;In our publication “Knowing with language models”, with Stéphan-Eloïse Gras, we
+argue that these connectionist AIs have strengths over the symbolic AIs,
+based on logic. Indeed, knowledge does not boil down to a simple true or
+false. For example, the question “how old is Paris?” can have several
+answers, depending on whether we go back to the Gallic history of the city
+or to Clovis choosing Paris as his capital. But there can also be
+difficulties of interpretation: in the context of Greek mythology, this
+question designates Paris of Troy, who is in his forties in the Iliad.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class="section" id="fuzziness-for-nuances-with-interpretations-and-cultural-anchors"&gt;
+&lt;h2&gt;Fuzziness for nuances, with interpretations and cultural anchors&lt;/h2&gt;
+&lt;p&gt;Language models hold knowledge in a continuous, sometimes fuzzy
+representation, in which words take their meaning from their context rather
+than from fixed categories as in a knowledge base. This fuzziness makes it
+difficult to anchor certainties. But it makes it possible to juxtapose
+information, and to implicitly consolidate knowledge from partially coherent
+texts. This is how the knowledge of language models is built, derived
+statistically from an astronomical amount of texts. Statistical accumulation
+is not neutral from every human standpoint, however, as the designers of the
+AI choose the texts that it digests.&lt;/p&gt;
+&lt;p&gt;Thus, a language model embeds in its knowledge the cultural lenses of its
+training texts. I asked Mistral (French), ChatGPT (American), and Qwen
+(Chinese) to pick the most important mathematical discovery; the first two
+cite infinitesimal calculus, by Newton and Leibniz, but the third chose the
+invention of zero, by Indian mathematicians.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="topic"&gt;
+&lt;p class="topic-title"&gt;The paper behind this chronicle&lt;/p&gt;
+&lt;p&gt;The research article that this chronicle draws on, “Connaître avec les
+modèles de langage : une rupture paradigmatique” (Knowing with language
+models: a paradigm shift), by Stéphan-Eloïse Gras and myself, is
+published in &lt;em&gt;Intellectica&lt;/em&gt; and available
+&lt;a class="reference external" href="https://hal.science/hal-05383445/"&gt;here&lt;/a&gt;.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="topic"&gt;
+&lt;p class="topic-title"&gt;AI chronicles&lt;/p&gt;
+&lt;p&gt;Find all my AI chronicles &lt;a class="reference external" href="https://gael-varoquaux.info/tag/ai-chronicle.html"&gt;here&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;The goals of these “AI chronicles” is to introduce concepts of AI to a broader public, staying at a very very high level.&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+</content><category term="science"></category><category term="science"></category><category term="research"></category><category term="AI"></category><category term="chronicle"></category><category term="AI chronicle"></category></entry><entry><title>How much plagiarism is there in the mathematical genius of big AI?</title><link href="https://gael-varoquaux.info/science/how-much-plagiarism-is-there-in-the-mathematical-genius-of-big-ai.html" rel="alternate"></link><published>2026-10-10T00:00:00+02:00</published><updated>2026-10-10T00:00:00+02:00</updated><author><name>Gaël Varoquaux</name></author><id>tag:gael-varoquaux.info,2026-10-10:/science/how-much-plagiarism-is-there-in-the-mathematical-genius-of-big-ai.html</id><summary type="html">&lt;img alt="" class="small align-right" src="https://gael-varoquaux.info/science/attachments/plagiarism_maths.jpg" style="width: 50%;" /&gt;
 &lt;p&gt;Result after result, OpenAI’s AIs are solving famous mathematical problems. But researchers recognize in them their own unfinished lines of work, explored with these very tools: how does an idea go from a conversation to a discovery?&lt;/p&gt;
 &lt;div class="admonition note"&gt;
 &lt;p class="first admonition-title"&gt;Note&lt;/p&gt;
