@@ -1,5 +1,344 @@
 <?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><title>Gaël Varoquaux - science</title><link href="https://gael-varoquaux.info/" rel="alternate"></link><link href="https://gael-varoquaux.info/feeds/science.atom.xml" rel="self"></link><id>https://gael-varoquaux.info/</id><updated>2026-11-20T00:00:00+01:00</updated><entry><title>What knowledge do AIs mediate: consolidated, statistical, or social?</title><link href="https://gael-varoquaux.info/science/what-knowledge-do-ais-mediate-consolidated-statistical-or-social.html" rel="alternate"></link><published>2026-11-20T00:00:00+01:00</published><updated>2026-11-20T00:00:00+01:00</updated><author><name>Gaël Varoquaux</name></author><id>tag:gael-varoquaux.info,2026-11-20:/science/what-knowledge-do-ais-mediate-consolidated-statistical-or-social.html</id><summary type="html">&lt;img alt="Image generated with ChatGPT, with the prompt &amp;quot;Please generate an image to illustrate 'What knowledge does AI carry: consolidated, statistical, or social?'; use a friendly robot and other elements; do your image futuristic and not on a white background&amp;quot;" class="small align-right" src="../science/attachments/curious_robot_exploring_knowledge_holograms.png" style="width: 50%;" /&gt;
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Gaël Varoquaux - science</title><link href="https://gael-varoquaux.info/" rel="alternate"></link><link href="https://gael-varoquaux.info/feeds/science.atom.xml" rel="self"></link><id>https://gael-varoquaux.info/</id><updated>2026-12-05T00:00:00+01:00</updated><entry><title>New results: many cross-validating splits are more useful than expected</title><link href="https://gael-varoquaux.info/science/new-results-many-cross-validating-splits-are-more-useful-than-expected.html" rel="alternate"></link><published>2026-12-05T00:00:00+01:00</published><updated>2026-12-05T00:00:00+01:00</updated><author><name>Gaël Varoquaux</name></author><id>tag:gael-varoquaux.info,2026-12-05:/science/new-results-many-cross-validating-splits-are-more-useful-than-expected.html</id><summary type="html">&lt;p&gt;Machine learning progresses through benchmarks, driving acceptance of new
+algorithms. But this measure is noisy, and –though many do not realize–
+the evaluation of algorithm is often a bottleneck. Studying a old tool of
+machine learning, &lt;strong&gt;cross-validation&lt;/strong&gt;, our NeurIPS paper shows that it
+can really help &lt;a class="reference external" href="https://arxiv.org/abs/2606.12552"&gt;[Eve et al, 2026 …&lt;/a&gt;&lt;/p&gt;</summary><content type="html">&lt;p&gt;Machine learning progresses through benchmarks, driving acceptance of new
+algorithms. But this measure is noisy, and –though many do not realize–
+the evaluation of algorithm is often a bottleneck. Studying a old tool of
+machine learning, &lt;strong&gt;cross-validation&lt;/strong&gt;, our NeurIPS paper shows that it
+can really help &lt;a class="reference external" href="https://arxiv.org/abs/2606.12552"&gt;[Eve et al, 2026]&lt;/a&gt;.
+Indeed, we find that using many repeated splits buys much more precision
+than received wisdom predicts, especially for learning algorithms that
+have some randomness in their fit, such as neural networks.&lt;/p&gt;
+&lt;div class="contents topic" id="contents"&gt;
+&lt;p class="topic-title"&gt;&lt;a class="reference internal" href="#top"&gt;Contents&lt;/a&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#machine-learning-runs-on-benchmarks-noisy-benchmarks" id="toc-entry-1"&gt;Machine learning runs on benchmarks, noisy benchmarks&lt;/a&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#noise-in-benchmarks" id="toc-entry-2"&gt;Noise in benchmarks&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#i-kept-hitting-an-evaluation-bottleneck" id="toc-entry-3"&gt;I kept hitting an evaluation bottleneck&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#more-cross-validation-for-better-evaluation" id="toc-entry-4"&gt;More cross-validation for better evaluation&lt;/a&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#the-textbook-view-dimininishing-returns-beyond-five-folds" id="toc-entry-5"&gt;The textbook view: dimininishing returns beyond five folds&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#why-more-splits-are-useful" id="toc-entry-6"&gt;Why more splits are useful&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#empirical-findings-gains-can-run-much-further" id="toc-entry-7"&gt;Empirical findings: gains can run much further&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#practical-advice-split-repeatedly" id="toc-entry-8"&gt;Practical advice: split repeatedly&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="section" id="machine-learning-runs-on-benchmarks-noisy-benchmarks"&gt;
+&lt;h2&gt;&lt;a class="toc-backref" href="#toc-entry-1"&gt;Machine learning runs on benchmarks, noisy benchmarks&lt;/a&gt;&lt;/h2&gt;
+&lt;div class="section" id="noise-in-benchmarks"&gt;
+&lt;h3&gt;&lt;a class="toc-backref" href="#toc-entry-2"&gt;Noise in benchmarks&lt;/a&gt;&lt;/h3&gt;
+&lt;p&gt;Machine learning has become an empirical science. Whether a new idea is
+deemed good is decided by benchmark numbers: accuracy on ImageNet, error
+on a task suite, a leaderboard rank. The trouble is that these numbers
+characterize learning algorithms imperfectly, influenced by arbitrary
+choice: the train/test split, the ordering of the data, the initialization of the weights
+&lt;a class="reference external" href="https://arxiv.org/abs/2103.03098"&gt;[Bouthillier et al, 2021]&lt;/a&gt;. Two evaluations of the very same
+algorithm do not give the very same score. And the evaluation noise is
+often on the same order as the improvements we make in the algorithms.&lt;/p&gt;
+&lt;div class="figure align-right"&gt;
+&lt;img alt="" src="../science/attachments/cross_validation/openml_sizes.png" /&gt;
+&lt;p class="caption"&gt;Sizes of the 20% most-used OpenML datasets (November 2026): 55% have
+fewer than 1,000 samples.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Often the biggest problem is that the test set is too small to
+characterize well enough the prediction. Much of machine learning
+research benchmarks on open datasets with limited sample sizes; for
+instance more than half of the 20% most-used OpenML datasets have fewer
+than 1,000 samples (figure above). The table below lists famous examples
+— heavily cited benchmarks on which models are compared with a few
+hundred samples. This is true &lt;strong&gt;even in large-language-model settings&lt;/strong&gt;: MBPP
+for code generation has 974 samples and 5,736 citations.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;table border="1" class="small docutils"&gt;
+&lt;caption&gt;&lt;em&gt;Datasets exemplifying the validation crisis. Citations: Google Scholar, Nov 2026&lt;/em&gt;&lt;/caption&gt;
+&lt;colgroup&gt;
+&lt;col width="16%" /&gt;
+&lt;col width="29%" /&gt;
+&lt;col width="22%" /&gt;
+&lt;col width="22%" /&gt;
+&lt;col width="11%" /&gt;
+&lt;/colgroup&gt;
+&lt;thead valign="bottom"&gt;
+&lt;tr&gt;&lt;th class="head"&gt;Domain&lt;/th&gt;
+&lt;th class="head"&gt;Dataset&lt;/th&gt;
+&lt;th class="head"&gt;Reference&lt;/th&gt;
+&lt;th class="head"&gt;Size&lt;/th&gt;
+&lt;th class="head"&gt;Citations&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td&gt;Medical NLP&lt;/td&gt;
+&lt;td&gt;ACI-Bench&lt;/td&gt;
+&lt;td&gt;Yim et al, 2023&lt;/td&gt;
+&lt;td&gt;207&lt;/td&gt;
+&lt;td&gt;237&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Medical NLP&lt;/td&gt;
+&lt;td&gt;MTS-Dialog&lt;/td&gt;
+&lt;td&gt;Ben Abacha et al, 2023&lt;/td&gt;
+&lt;td&gt;1,701&lt;/td&gt;
+&lt;td&gt;179&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Medical NLP&lt;/td&gt;
+&lt;td&gt;PubMedQA&lt;/td&gt;
+&lt;td&gt;Jin et al, 2019&lt;/td&gt;
+&lt;td&gt;1,000&lt;/td&gt;
+&lt;td&gt;2,542&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;General NLU&lt;/td&gt;
+&lt;td&gt;SuperGLUE&lt;/td&gt;
+&lt;td&gt;Wang et al, 2019&lt;/td&gt;
+&lt;td&gt;306–2,767&lt;/td&gt;
+&lt;td&gt;3,773&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Legal&lt;/td&gt;
+&lt;td&gt;CUAD&lt;/td&gt;
+&lt;td&gt;Hendrycks et al, 2021&lt;/td&gt;
+&lt;td&gt;510&lt;/td&gt;
+&lt;td&gt;573&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Fact-checking&lt;/td&gt;
+&lt;td&gt;SciFact&lt;/td&gt;
+&lt;td&gt;Wadden et al, 2020&lt;/td&gt;
+&lt;td&gt;1,409&lt;/td&gt;
+&lt;td&gt;1,254&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Scientific NLP&lt;/td&gt;
+&lt;td&gt;SciDTB&lt;/td&gt;
+&lt;td&gt;Yang &amp;amp; Li, 2018&lt;/td&gt;
+&lt;td&gt;798&lt;/td&gt;
+&lt;td&gt;77&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Segmentation&lt;/td&gt;
+&lt;td&gt;MSD (10 tasks)&lt;/td&gt;
+&lt;td&gt;Antonelli et al, 2022&lt;/td&gt;
+&lt;td&gt;30–750&lt;/td&gt;
+&lt;td&gt;2,260&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Classification&lt;/td&gt;
+&lt;td&gt;MedMNIST v2 (18 sets)&lt;/td&gt;
+&lt;td&gt;Yang et al, 2023&lt;/td&gt;
+&lt;td&gt;780–1,633&lt;/td&gt;
+&lt;td&gt;2,275&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Code generation&lt;/td&gt;
+&lt;td&gt;MBPP&lt;/td&gt;
+&lt;td&gt;Austin et al, 2021&lt;/td&gt;
+&lt;td&gt;974&lt;/td&gt;
+&lt;td&gt;5,736&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Math reasoning&lt;/td&gt;
+&lt;td&gt;SVAMP&lt;/td&gt;
+&lt;td&gt;Patel et al, 2021&lt;/td&gt;
+&lt;td&gt;1,000&lt;/td&gt;
+&lt;td&gt;1,514&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Drug discovery&lt;/td&gt;
+&lt;td&gt;TDC ADMET&lt;/td&gt;
+&lt;td&gt;Huang et al, 2021&lt;/td&gt;
+&lt;td&gt;475–906&lt;/td&gt;
+&lt;td&gt;792&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Tabular ML&lt;/td&gt;
+&lt;td&gt;TabZilla (36 datasets)&lt;/td&gt;
+&lt;td&gt;McElfresh et al, 2023&lt;/td&gt;
+&lt;td&gt;148–2,550&lt;/td&gt;
+&lt;td&gt;585&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Tabular ML&lt;/td&gt;
+&lt;td&gt;111 openml datasets&lt;/td&gt;
+&lt;td&gt;Shmuel et al, 2024&lt;/td&gt;
+&lt;td&gt;43–674&lt;/td&gt;
+&lt;td&gt;120&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="section" id="i-kept-hitting-an-evaluation-bottleneck"&gt;
+&lt;h3&gt;&lt;a class="toc-backref" href="#toc-entry-3"&gt;I kept hitting an evaluation bottleneck&lt;/a&gt;&lt;/h3&gt;
+&lt;p&gt;Over the years, as I worked on different aspects of machine learning,
+model evaluation kept showing up as the weak link of empirical work.&lt;/p&gt;
+&lt;div class="align-right docutils container"&gt;
+&lt;em&gt;A dormant reproducibility crisis&lt;/em&gt;&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;Cross-validation error bars are huge&lt;/strong&gt;. In “cross-validation failure”
+&lt;a class="reference external" href="https://doi.org/10.1016/j.neuroimage.2017.06.061"&gt;[Varoquaux, 2018]&lt;/a&gt;,
+I showed that clinical prediction studies often have error bars on
+cross-validated accuracy of the order of ±10%. In many published papers,
+the differences between algorithms is thus within noise.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Challenges do not escape it&lt;/strong&gt;. In an international autism-imaging
+challenge &lt;a class="reference external" href="https://doi.org/10.1016/j.neuroimage.2022.119171"&gt;[Traut et al, 2022]&lt;/a&gt;, 146 challengers
+predicted autism diagnosis from MRI of more than 2,000 individuals, with
+rigorously blinded evaluation. Despite strong incentives to generalize,
+teams tended to overfit the data at hand: models that looked good in
+cross-validation during development did not always generalize to the
+held-out site: AUC of predictors of ≈ 0.8 on the data shared to
+competitors, and 0.72 on an external sample. The improvement of
+predictors was limited by evaluation noise — and overfitting the
+evaluation — rather then a lack of ingeniosity in modeling.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Deep-learning benchmarks vary as much&lt;/strong&gt;. In &lt;a class="reference external" href="https://arxiv.org/abs/2103.03098"&gt;[Bouthillier et al, 2021]&lt;/a&gt;, we measured variance across five
+deep-learning tasks: and found that benchmarking variance &lt;strong&gt;comparable to
+the improvements reported between methods&lt;/strong&gt; — and the largest source of
+variance is the train/test split itself. Conclusions flip if the
+randomness is not accounted for.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;It is a systematic failure mode&lt;/strong&gt;. In our review of machine learning
+for medical imaging &lt;a class="reference external" href="https://doi.org/10.1038/s41746-022-00592-y"&gt;[Varoquaux &amp;amp; Cheplygina, 2022]&lt;/a&gt;, we found that Kaggle
+competition on medical imaging often displayed such overfitting. We also
+saw that inappropriate
+validation — often a single hold-out set — is one of the recurring
+methodological failures of the field, as confirmed by
+&lt;a class="reference external" href="https://doi.org/10.1080/14737167.2023.2279107"&gt;[Kolasa et al, 2024]&lt;/a&gt;:
+surveying of 220 systematic reviews of ML in healthcare covering 10,963
+studies found that &lt;strong&gt;fewer than 14% use cross-validation&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;This is &lt;em&gt;not&lt;/em&gt; only a small-data problem. It also hits modern
+deep-learning studies: expensive training pushes practitioners to a
+single train/test split, and the stochasticity of deep nets (seeds,
+ordering, checkpoint selection) makes that single number unstable. Our
+NeurIPS paper &lt;a class="reference external" href="https://arxiv.org/abs/2606.12552"&gt;[Eve et al, 2026]&lt;/a&gt;
+sheds light on this trade-off: how much evaluation precision do repeated
+splits buy, and when does the extra compute stop paying off?&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="section" id="more-cross-validation-for-better-evaluation"&gt;
+&lt;h2&gt;&lt;a class="toc-backref" href="#toc-entry-4"&gt;More cross-validation for better evaluation&lt;/a&gt;&lt;/h2&gt;
+&lt;div class="section" id="the-textbook-view-dimininishing-returns-beyond-five-folds"&gt;
+&lt;h3&gt;&lt;a class="toc-backref" href="#toc-entry-5"&gt;The textbook view: dimininishing returns beyond five folds&lt;/a&gt;&lt;/h3&gt;
+&lt;p&gt;Cross-validation leaves a fraction of the data out, fits on the rest,
+and averages the scores over such splits. With &lt;em&gt;K&lt;/em&gt; folds, each
+observation is left out exactly once, and the classic advice is to stop
+there: with a test fraction of 20%, do 5 splits (or 10 folds for 10%);
+each sample has been tested, why do more?&lt;/p&gt;
+&lt;p&gt;Statistical theory seemed to agree. The variance of the average over
+&lt;em&gt;K&lt;/em&gt; splits writes&lt;/p&gt;
+&lt;blockquote&gt;
+Var = σ²/K + (1 − 1/K) τ,&lt;/blockquote&gt;
+&lt;p&gt;where σ² is the error variance of a single split, and τ is the
+covariance between splits — unavoidable, as splits share data. Nadeau
+and Bengio’s classic approximation &lt;a class="reference external" href="https://doi.org/10.1023/A:1024068626366"&gt;[Nadeau &amp;amp; Bengio, 2003]&lt;/a&gt; estimates τ as the test
+fraction &lt;em&gt;t&lt;/em&gt; times σ². Under this approximation, the variance comes
+within a factor two of its floor as soon as &lt;em&gt;K&lt;/em&gt; = 1/&lt;em&gt;t&lt;/em&gt;: &lt;strong&gt;5 splits for
+a 20% test fraction&lt;/strong&gt;. More splits seem of little use.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;!-- x
+
+figure:: ../science/attachments/cross_validation/splits_schematic.png
+:align: center
+:width: 100 %
+
+One split is one noisy draw. *K*-fold cross-validation tests each
+point once. Repeated random splits keep drawing *fresh* test sets:
+each point is tested several times, each time in different company. --&gt;
+&lt;/div&gt;
+&lt;div class="section" id="why-more-splits-are-useful"&gt;
+&lt;h3&gt;&lt;a class="toc-backref" href="#toc-entry-6"&gt;Why more splits are useful&lt;/a&gt;&lt;/h3&gt;
+&lt;p&gt;The catch is that the above approximation pins down τ from the data sizes
+alone, as if all the noise came from which observations are tested. As we
+argue in &lt;a class="reference external" href="https://arxiv.org/abs/2606.12552"&gt;[Eve et al, 2026]&lt;/a&gt;, this
+approximation ignores &lt;strong&gt;the randomness of the learning algorithm
+itself&lt;/strong&gt;: the fitted model changes with the random initialization, the
+order of the data, or random features. That randomness adds disagreement
+between splits that the theory above does not see.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="section" id="empirical-findings-gains-can-run-much-further"&gt;
+&lt;h3&gt;&lt;a class="toc-backref" href="#toc-entry-7"&gt;Empirical findings: gains can run much further&lt;/a&gt;&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;Sample-equivalent gain&lt;/strong&gt; To measure what splits buy, we introduce the
+&lt;strong&gt;sample gain&lt;/strong&gt;: the variance-equivalent test sample gain answers “how
+much larger would a single test set need to be to match the stability of
+&lt;em&gt;K&lt;/em&gt; repeated splits?”. A gain of 10 means that averaging 10 splits is as
+good as having ten times more test data. It is an interpretable unit,
+common to all algorithms, and we can measure it empirically on large
+datasets by holding out a huge reference set as ground truth.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="figure align-center"&gt;
+&lt;img alt="" src="../science/attachments/cross_validation/sample_gain_real_data.png" style="width: 100%;" /&gt;
+&lt;p class="caption"&gt;Sample gain as a function of the number of splits &lt;em&gt;K&lt;/em&gt;, on simulated
+data, histopathology scans (PatchCamelyon) classified with CNNs, and
+Yelp reviews with fine-tuned transformers — a common vertical axis
+for all datasets. Thick lines: mean estimate; thin lines: bootstrap
+resamples. Figure from &lt;a class="reference external" href="https://arxiv.org/abs/2606.12552"&gt;[Eve et al, 2026]&lt;/a&gt;.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;On real data — histopathology scans (PatchCamelyon) with CNNs, Yelp
+reviews with fine-tuned transformers — the gains keep growing well past
+&lt;em&gt;K&lt;/em&gt; = 5, reaching up to about &lt;strong&gt;11 with 20 splits&lt;/strong&gt; (WideResNet101_2 on
+PatchCamelyon, XLM-RoBERTa on Yelp): 20 splits behave as if the test set
+had been &lt;strong&gt;11 times larger&lt;/strong&gt;. The longest simulated runs tell the same
+story, and explain the contrast between algorithms: Ridge regression and
+ExtraTrees settle early, at a gain of about 5 after 200 splits — close
+to what the classic theory predicts. But RandomFeatures — ridge on
+random Fourier features, redrawn at each fit — reaches a &lt;strong&gt;gain of 15&lt;/strong&gt;,
+and a small MLP &lt;strong&gt;a gain of 10&lt;/strong&gt;, with diminishing returns only after
+about 100 splits. For stochastic learners, cross-validation is worth far
+more than the heuristic suggests: &lt;strong&gt;randomness in the algorithm
+decorrelates the errors of different splits&lt;/strong&gt;, and the averaging keeps
+paying.&lt;/p&gt;
+&lt;p&gt;Note that even in the &lt;em&gt;worst&lt;/em&gt; cases — Ridge, ExtraTrees, Qwen3-0.6B —
+the gain is still climbing at &lt;em&gt;K&lt;/em&gt; = 5, at odds with the “stop at
+1/fraction” heuristic. And it is not an artifact of the resampling
+scheme: repeated &lt;em&gt;K&lt;/em&gt;-fold gives the same picture. What matters is how
+many independent-ish evaluations you average.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="section" id="practical-advice-split-repeatedly"&gt;
+&lt;h2&gt;&lt;a class="toc-backref" href="#toc-entry-8"&gt;Practical advice: split repeatedly&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;The operational take-away from &lt;a class="reference external" href="https://arxiv.org/abs/2606.12552"&gt;[Eve et al, 2026]&lt;/a&gt;:&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;strong&gt;Split repeatedly.&lt;/strong&gt; Favor 10–20 cross-validation splits over a
+single hold-out. Each split costs a fit, but it behaves like adding
+evaluation data — for stochastic learners, several times more data.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;More splits for stochastic learners.&lt;/strong&gt; If your algorithm has
+randomness (deep nets, random features, restarts), expect gains well
+past five splits.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Know when to stop.&lt;/strong&gt; Cost grows linearly with the number of splits.
+We introduce a &lt;strong&gt;redundancy&lt;/strong&gt; statistic, computed from the first 3–5 splits,
+which predicts how much more splits will buy: high redundancy (fold errors
+that agree too much) means stop; low redundancy means it may be worth
+continuing.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Rankings benefit too&lt;/strong&gt;: on the NLP experiments, averaging 20 splits
+retrieved the true ranking of two fine-tuned transformers in 56% of
+runs, against 24% for a single split — a single split often crowns
+the wrong winner.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="topic"&gt;
+&lt;p class="topic-title"&gt;The publication and the code&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;a class="reference external" href="https://arxiv.org/abs/2606.12552"&gt;[Eve et al, 2026]&lt;/a&gt;,
+“Crossing the validation crisis: cross-validation reduces
+benchmarking variance surprisingly well”, NeurIPS 2026,
+Evaluations and Datasets track.&lt;/li&gt;
+&lt;li&gt;The code, with all experiments:
+&lt;a class="reference external" href="https://github.com/soda-inria/crossing-the-validation-crisis"&gt;https://github.com/soda-inria/crossing-the-validation-crisis&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+</content><category term="science"></category><category term="machine learning"></category><category term="statistics"></category><category term="science"></category><category term="research"></category></entry><entry><title>What knowledge do AIs mediate: consolidated, statistical, or social?</title><link href="https://gael-varoquaux.info/science/what-knowledge-do-ais-mediate-consolidated-statistical-or-social.html" rel="alternate"></link><published>2026-11-20T00:00:00+01:00</published><updated>2026-11-20T00:00:00+01:00</updated><author><name>Gaël Varoquaux</name></author><id>tag:gael-varoquaux.info,2026-11-20:/science/what-knowledge-do-ais-mediate-consolidated-statistical-or-social.html</id><summary type="html">&lt;img alt="Image generated with ChatGPT, with the prompt &amp;quot;Please generate an image to illustrate 'What knowledge does AI carry: consolidated, statistical, or social?'; use a friendly robot and other elements; do your image futuristic and not on a white background&amp;quot;" class="small align-right" src="../science/attachments/curious_robot_exploring_knowledge_holograms.png" style="width: 50%;" /&gt;
 &lt;p&gt;Language models, the latest wave of AI, excel at interpretation more than at
 certainties. Their fuzziness is detrimental to simple truths, but it yields
 knowledge machines that embrace complexity and cultural lenses.&lt;/p&gt;

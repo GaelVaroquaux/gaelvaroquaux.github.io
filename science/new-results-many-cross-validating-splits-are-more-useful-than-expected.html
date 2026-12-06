@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gaël Varoquaux, computer / data / health science">
+
+        <link rel="alternate"  href="https://gael-varoquaux.info/feeds/all.atom.xml" type="application/atom+xml" title="Gaël Varoquaux Full Atom Feed"/>
+
+        <title>New results: many cross-validating splits are more useful than expected -- Gaël Varoquaux: computer / data / health science</title>
+
+    <link href="https://mastodon.social/@GaelVaroquaux" rel="me">
+
+    <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/pure/0.3.0/pure-min.css">
+    <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.0/css/all.min.css">
+    <link rel="stylesheet" href="https://gael-varoquaux.info/theme/css/pure.css">
+
+    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.0.3/jquery.min.js"></script>
+    <!-- OpenGraph -->
+	<meta property="og:type" content="article" />
+	<meta property="og:url" content="https://gael-varoquaux.info/science/new-results-many-cross-validating-splits-are-more-useful-than-expected.html" />
+	<meta property="og:title" content="New results: many cross-validating splits are more useful than expected" />
+	<meta property="og:description" content="Machine learning progresses through benchmarks, driving acceptance of new algorithms. But this measure is noisy, and –though many do not realize– the evaluation of algorithm is often a..." />
+	<meta property="og:image" content="../science/attachments/cross_validation/openml_sizes.png" />
+	<meta property="og:site_name" content="Gaël Varoquaux" />
+    <meta property="og:logo" content="https://gael-varoquaux.info/images/gael.png" />
+</head>
+
+<body>
+<div class="pure-g-r" id="layout">
+    <div class="sidebar sidebar-article pure-u">
+        <header class="header-article">
+            <hgroup>
+                <a href="https://gael-varoquaux.info">
+		    <img class="avatar" alt="Gaël Varoquaux" 
+                     src="https://gael-varoquaux.info/images/gael.png">
+                </a>
+                <a href="https://gael-varoquaux.info" class="article-info">
+		    <h2 class="article-info">Gaël Varoquaux</h2>
+		</a>
+                <p>Sat 05 December 2026</p>
+                <a href="/">&larr;Home</a>
+            </hgroup>
+        </header>
+    </div>
+    <div class="pure-u">
+        <div class="content">
+            <section class="post">
+                <header class="post-header">
+                    <h1>New results: many cross-validating splits are more useful than expected</h1>
+                        <p class="post-meta">
+                            under                                 <a class="post-category" href="https://gael-varoquaux.info/tag/machine-learning.html">machine learning</a>
+                                <a class="post-category" href="https://gael-varoquaux.info/tag/statistics.html">statistics</a>
+                                <a class="post-category" href="https://gael-varoquaux.info/tag/science.html">science</a>
+                                <a class="post-category" href="https://gael-varoquaux.info/tag/research.html">research</a>
+		    <span class="readtime">
+			&nbsp Read time: 8 min.
+		    </span>
+<!--<script src="https://apis.google.com/js/platform.js" async defer></script>-->
+<span class="social_links">
+<!--<a href="http://twitter.com/share" class="twitter-share-button" data-count="horizontal" data-via="GaelVaroquaux">Tweet</a><script type="text/javascript" src="http://platform.twitter.com/widgets.js" async defer></script>
+-->
+<!-- Place this tag where you want the +1 button to render. -->
+<span class="g-plusone" data-size="medium"></span>
+</span>                        </p>
+                </header>
+            </section>
+            <p>Machine learning progresses through benchmarks, driving acceptance of new
+algorithms. But this measure is noisy, and –though many do not realize–
+the evaluation of algorithm is often a bottleneck. Studying a old tool of
+machine learning, <strong>cross-validation</strong>, our NeurIPS paper shows that it
+can really help <a class="reference external" href="https://arxiv.org/abs/2606.12552">[Eve et al, 2026]</a>.
+Indeed, we find that using many repeated splits buys much more precision
+than received wisdom predicts, especially for learning algorithms that
+have some randomness in their fit, such as neural networks.</p>
+<div class="contents topic" id="contents">
+<p class="topic-title"><a class="reference internal" href="#top">Contents</a></p>
+<ul class="simple">
+<li><a class="reference internal" href="#machine-learning-runs-on-benchmarks-noisy-benchmarks" id="toc-entry-1">Machine learning runs on benchmarks, noisy benchmarks</a><ul>
+<li><a class="reference internal" href="#noise-in-benchmarks" id="toc-entry-2">Noise in benchmarks</a></li>
+<li><a class="reference internal" href="#i-kept-hitting-an-evaluation-bottleneck" id="toc-entry-3">I kept hitting an evaluation bottleneck</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#more-cross-validation-for-better-evaluation" id="toc-entry-4">More cross-validation for better evaluation</a><ul>
+<li><a class="reference internal" href="#the-textbook-view-dimininishing-returns-beyond-five-folds" id="toc-entry-5">The textbook view: dimininishing returns beyond five folds</a></li>
+<li><a class="reference internal" href="#why-more-splits-are-useful" id="toc-entry-6">Why more splits are useful</a></li>
+<li><a class="reference internal" href="#empirical-findings-gains-can-run-much-further" id="toc-entry-7">Empirical findings: gains can run much further</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#practical-advice-split-repeatedly" id="toc-entry-8">Practical advice: split repeatedly</a></li>
+</ul>
+</div>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+<div class="section" id="machine-learning-runs-on-benchmarks-noisy-benchmarks">
+<h2><a class="toc-backref" href="#toc-entry-1">Machine learning runs on benchmarks, noisy benchmarks</a></h2>
+<div class="section" id="noise-in-benchmarks">
+<h3><a class="toc-backref" href="#toc-entry-2">Noise in benchmarks</a></h3>
+<p>Machine learning has become an empirical science. Whether a new idea is
+deemed good is decided by benchmark numbers: accuracy on ImageNet, error
+on a task suite, a leaderboard rank. The trouble is that these numbers
+characterize learning algorithms imperfectly, influenced by arbitrary
+choice: the train/test split, the ordering of the data, the initialization of the weights
+<a class="reference external" href="https://arxiv.org/abs/2103.03098">[Bouthillier et al, 2021]</a>. Two evaluations of the very same
+algorithm do not give the very same score. And the evaluation noise is
+often on the same order as the improvements we make in the algorithms.</p>
+<div class="figure align-right">
+<img alt="" src="../science/attachments/cross_validation/openml_sizes.png" />
+<p class="caption">Sizes of the 20% most-used OpenML datasets (November 2026): 55% have
+fewer than 1,000 samples.</p>
+</div>
+<p>Often the biggest problem is that the test set is too small to
+characterize well enough the prediction. Much of machine learning
+research benchmarks on open datasets with limited sample sizes; for
+instance more than half of the 20% most-used OpenML datasets have fewer
+than 1,000 samples (figure above). The table below lists famous examples
+— heavily cited benchmarks on which models are compared with a few
+hundred samples. This is true <strong>even in large-language-model settings</strong>: MBPP
+for code generation has 974 samples and 5,736 citations.</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+<table border="1" class="small docutils">
+<caption><em>Datasets exemplifying the validation crisis. Citations: Google Scholar, Nov 2026</em></caption>
+<colgroup>
+<col width="16%" />
+<col width="29%" />
+<col width="22%" />
+<col width="22%" />
+<col width="11%" />
+</colgroup>
+<thead valign="bottom">
+<tr><th class="head">Domain</th>
+<th class="head">Dataset</th>
+<th class="head">Reference</th>
+<th class="head">Size</th>
+<th class="head">Citations</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr><td>Medical NLP</td>
+<td>ACI-Bench</td>
+<td>Yim et al, 2023</td>
+<td>207</td>
+<td>237</td>
+</tr>
+<tr><td>Medical NLP</td>
+<td>MTS-Dialog</td>
+<td>Ben Abacha et al, 2023</td>
+<td>1,701</td>
+<td>179</td>
+</tr>
+<tr><td>Medical NLP</td>
+<td>PubMedQA</td>
+<td>Jin et al, 2019</td>
+<td>1,000</td>
+<td>2,542</td>
+</tr>
+<tr><td>General NLU</td>
+<td>SuperGLUE</td>
+<td>Wang et al, 2019</td>
+<td>306–2,767</td>
+<td>3,773</td>
+</tr>
+<tr><td>Legal</td>
+<td>CUAD</td>
+<td>Hendrycks et al, 2021</td>
+<td>510</td>
+<td>573</td>
+</tr>
+<tr><td>Fact-checking</td>
+<td>SciFact</td>
+<td>Wadden et al, 2020</td>
+<td>1,409</td>
+<td>1,254</td>
+</tr>
+<tr><td>Scientific NLP</td>
+<td>SciDTB</td>
+<td>Yang &amp; Li, 2018</td>
+<td>798</td>
+<td>77</td>
+</tr>
+<tr><td>Segmentation</td>
+<td>MSD (10 tasks)</td>
+<td>Antonelli et al, 2022</td>
+<td>30–750</td>
+<td>2,260</td>
+</tr>
+<tr><td>Classification</td>
+<td>MedMNIST v2 (18 sets)</td>
+<td>Yang et al, 2023</td>
+<td>780–1,633</td>
+<td>2,275</td>
+</tr>
+<tr><td>Code generation</td>
+<td>MBPP</td>
+<td>Austin et al, 2021</td>
+<td>974</td>
+<td>5,736</td>
+</tr>
+<tr><td>Math reasoning</td>
+<td>SVAMP</td>
+<td>Patel et al, 2021</td>
+<td>1,000</td>
+<td>1,514</td>
+</tr>
+<tr><td>Drug discovery</td>
+<td>TDC ADMET</td>
+<td>Huang et al, 2021</td>
+<td>475–906</td>
+<td>792</td>
+</tr>
+<tr><td>Tabular ML</td>
+<td>TabZilla (36 datasets)</td>
+<td>McElfresh et al, 2023</td>
+<td>148–2,550</td>
+<td>585</td>
+</tr>
+<tr><td>Tabular ML</td>
+<td>111 openml datasets</td>
+<td>Shmuel et al, 2024</td>
+<td>43–674</td>
+<td>120</td>
+</tr>
+</tbody>
+</table>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+</div>
+<div class="section" id="i-kept-hitting-an-evaluation-bottleneck">
+<h3><a class="toc-backref" href="#toc-entry-3">I kept hitting an evaluation bottleneck</a></h3>
+<p>Over the years, as I worked on different aspects of machine learning,
+model evaluation kept showing up as the weak link of empirical work.</p>
+<div class="align-right docutils container">
+<em>A dormant reproducibility crisis</em></div>
+<p><strong>Cross-validation error bars are huge</strong>. In “cross-validation failure”
+<a class="reference external" href="https://doi.org/10.1016/j.neuroimage.2017.06.061">[Varoquaux, 2018]</a>,
+I showed that clinical prediction studies often have error bars on
+cross-validated accuracy of the order of ±10%. In many published papers,
+the differences between algorithms is thus within noise.</p>
+<p><strong>Challenges do not escape it</strong>. In an international autism-imaging
+challenge <a class="reference external" href="https://doi.org/10.1016/j.neuroimage.2022.119171">[Traut et al, 2022]</a>, 146 challengers
+predicted autism diagnosis from MRI of more than 2,000 individuals, with
+rigorously blinded evaluation. Despite strong incentives to generalize,
+teams tended to overfit the data at hand: models that looked good in
+cross-validation during development did not always generalize to the
+held-out site: AUC of predictors of ≈ 0.8 on the data shared to
+competitors, and 0.72 on an external sample. The improvement of
+predictors was limited by evaluation noise — and overfitting the
+evaluation — rather then a lack of ingeniosity in modeling.</p>
+<p><strong>Deep-learning benchmarks vary as much</strong>. In <a class="reference external" href="https://arxiv.org/abs/2103.03098">[Bouthillier et al, 2021]</a>, we measured variance across five
+deep-learning tasks: and found that benchmarking variance <strong>comparable to
+the improvements reported between methods</strong> — and the largest source of
+variance is the train/test split itself. Conclusions flip if the
+randomness is not accounted for.</p>
+<p><strong>It is a systematic failure mode</strong>. In our review of machine learning
+for medical imaging <a class="reference external" href="https://doi.org/10.1038/s41746-022-00592-y">[Varoquaux &amp; Cheplygina, 2022]</a>, we found that Kaggle
+competition on medical imaging often displayed such overfitting. We also
+saw that inappropriate
+validation — often a single hold-out set — is one of the recurring
+methodological failures of the field, as confirmed by
+<a class="reference external" href="https://doi.org/10.1080/14737167.2023.2279107">[Kolasa et al, 2024]</a>:
+surveying of 220 systematic reviews of ML in healthcare covering 10,963
+studies found that <strong>fewer than 14% use cross-validation</strong></p>
+<p>This is <em>not</em> only a small-data problem. It also hits modern
+deep-learning studies: expensive training pushes practitioners to a
+single train/test split, and the stochasticity of deep nets (seeds,
+ordering, checkpoint selection) makes that single number unstable. Our
+NeurIPS paper <a class="reference external" href="https://arxiv.org/abs/2606.12552">[Eve et al, 2026]</a>
+sheds light on this trade-off: how much evaluation precision do repeated
+splits buy, and when does the extra compute stop paying off?</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+</div>
+</div>
+<div class="section" id="more-cross-validation-for-better-evaluation">
+<h2><a class="toc-backref" href="#toc-entry-4">More cross-validation for better evaluation</a></h2>
+<div class="section" id="the-textbook-view-dimininishing-returns-beyond-five-folds">
+<h3><a class="toc-backref" href="#toc-entry-5">The textbook view: dimininishing returns beyond five folds</a></h3>
+<p>Cross-validation leaves a fraction of the data out, fits on the rest,
+and averages the scores over such splits. With <em>K</em> folds, each
+observation is left out exactly once, and the classic advice is to stop
+there: with a test fraction of 20%, do 5 splits (or 10 folds for 10%);
+each sample has been tested, why do more?</p>
+<p>Statistical theory seemed to agree. The variance of the average over
+<em>K</em> splits writes</p>
+<blockquote>
+Var = σ²/K + (1 − 1/K) τ,</blockquote>
+<p>where σ² is the error variance of a single split, and τ is the
+covariance between splits — unavoidable, as splits share data. Nadeau
+and Bengio’s classic approximation <a class="reference external" href="https://doi.org/10.1023/A:1024068626366">[Nadeau &amp; Bengio, 2003]</a> estimates τ as the test
+fraction <em>t</em> times σ². Under this approximation, the variance comes
+within a factor two of its floor as soon as <em>K</em> = 1/<em>t</em>: <strong>5 splits for
+a 20% test fraction</strong>. More splits seem of little use.</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+<!-- x
+
+figure:: ../science/attachments/cross_validation/splits_schematic.png
+:align: center
+:width: 100 %
+
+One split is one noisy draw. *K*-fold cross-validation tests each
+point once. Repeated random splits keep drawing *fresh* test sets:
+each point is tested several times, each time in different company. -->
+</div>
+<div class="section" id="why-more-splits-are-useful">
+<h3><a class="toc-backref" href="#toc-entry-6">Why more splits are useful</a></h3>
+<p>The catch is that the above approximation pins down τ from the data sizes
+alone, as if all the noise came from which observations are tested. As we
+argue in <a class="reference external" href="https://arxiv.org/abs/2606.12552">[Eve et al, 2026]</a>, this
+approximation ignores <strong>the randomness of the learning algorithm
+itself</strong>: the fitted model changes with the random initialization, the
+order of the data, or random features. That randomness adds disagreement
+between splits that the theory above does not see.</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+</div>
+<div class="section" id="empirical-findings-gains-can-run-much-further">
+<h3><a class="toc-backref" href="#toc-entry-7">Empirical findings: gains can run much further</a></h3>
+<p><strong>Sample-equivalent gain</strong> To measure what splits buy, we introduce the
+<strong>sample gain</strong>: the variance-equivalent test sample gain answers “how
+much larger would a single test set need to be to match the stability of
+<em>K</em> repeated splits?”. A gain of 10 means that averaging 10 splits is as
+good as having ten times more test data. It is an interpretable unit,
+common to all algorithms, and we can measure it empirically on large
+datasets by holding out a huge reference set as ground truth.</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+<div class="figure align-center">
+<img alt="" src="../science/attachments/cross_validation/sample_gain_real_data.png" style="width: 100%;" />
+<p class="caption">Sample gain as a function of the number of splits <em>K</em>, on simulated
+data, histopathology scans (PatchCamelyon) classified with CNNs, and
+Yelp reviews with fine-tuned transformers — a common vertical axis
+for all datasets. Thick lines: mean estimate; thin lines: bootstrap
+resamples. Figure from <a class="reference external" href="https://arxiv.org/abs/2606.12552">[Eve et al, 2026]</a>.</p>
+</div>
+<p>On real data — histopathology scans (PatchCamelyon) with CNNs, Yelp
+reviews with fine-tuned transformers — the gains keep growing well past
+<em>K</em> = 5, reaching up to about <strong>11 with 20 splits</strong> (WideResNet101_2 on
+PatchCamelyon, XLM-RoBERTa on Yelp): 20 splits behave as if the test set
+had been <strong>11 times larger</strong>. The longest simulated runs tell the same
+story, and explain the contrast between algorithms: Ridge regression and
+ExtraTrees settle early, at a gain of about 5 after 200 splits — close
+to what the classic theory predicts. But RandomFeatures — ridge on
+random Fourier features, redrawn at each fit — reaches a <strong>gain of 15</strong>,
+and a small MLP <strong>a gain of 10</strong>, with diminishing returns only after
+about 100 splits. For stochastic learners, cross-validation is worth far
+more than the heuristic suggests: <strong>randomness in the algorithm
+decorrelates the errors of different splits</strong>, and the averaging keeps
+paying.</p>
+<p>Note that even in the <em>worst</em> cases — Ridge, ExtraTrees, Qwen3-0.6B —
+the gain is still climbing at <em>K</em> = 5, at odds with the “stop at
+1/fraction” heuristic. And it is not an artifact of the resampling
+scheme: repeated <em>K</em>-fold gives the same picture. What matters is how
+many independent-ish evaluations you average.</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+</div>
+</div>
+<div class="section" id="practical-advice-split-repeatedly">
+<h2><a class="toc-backref" href="#toc-entry-8">Practical advice: split repeatedly</a></h2>
+<p>The operational take-away from <a class="reference external" href="https://arxiv.org/abs/2606.12552">[Eve et al, 2026]</a>:</p>
+<ul class="simple">
+<li><strong>Split repeatedly.</strong> Favor 10–20 cross-validation splits over a
+single hold-out. Each split costs a fit, but it behaves like adding
+evaluation data — for stochastic learners, several times more data.</li>
+<li><strong>More splits for stochastic learners.</strong> If your algorithm has
+randomness (deep nets, random features, restarts), expect gains well
+past five splits.</li>
+<li><strong>Know when to stop.</strong> Cost grows linearly with the number of splits.
+We introduce a <strong>redundancy</strong> statistic, computed from the first 3–5 splits,
+which predicts how much more splits will buy: high redundancy (fold errors
+that agree too much) means stop; low redundancy means it may be worth
+continuing.</li>
+<li><strong>Rankings benefit too</strong>: on the NLP experiments, averaging 20 splits
+retrieved the true ranking of two fine-tuned transformers in 56% of
+runs, against 24% for a single split — a single split often crowns
+the wrong winner.</li>
+</ul>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+<div class="topic">
+<p class="topic-title">The publication and the code</p>
+<ul class="simple">
+<li><a class="reference external" href="https://arxiv.org/abs/2606.12552">[Eve et al, 2026]</a>,
+“Crossing the validation crisis: cross-validation reduces
+benchmarking variance surprisingly well”, NeurIPS 2026,
+Evaluations and Datasets track.</li>
+<li>The code, with all experiments:
+<a class="reference external" href="https://github.com/soda-inria/crossing-the-validation-crisis">https://github.com/soda-inria/crossing-the-validation-crisis</a></li>
+</ul>
+</div>
+</div>
+
+            <div class="hr" style="margin-bottom: -.5em;"></div>
+<!--<script src="https://apis.google.com/js/platform.js" async defer></script>-->
+<span class="social_links">
+<!--<a href="http://twitter.com/share" class="twitter-share-button" data-count="horizontal" data-via="GaelVaroquaux">Tweet</a><script type="text/javascript" src="http://platform.twitter.com/widgets.js" async defer></script>
+-->
+<!-- Place this tag where you want the +1 button to render. -->
+<span class="g-plusone" data-size="medium"></span>
+</span>            <a href="#" class="go-top">Go Top</a>
+<footer class="footer">
+    <p>&copy; Gaël Varoquaux &ndash;
+        Built with <a href="https://github.com/PurePelicanTheme/pure">Pure Theme</a>
+        for <a href="http://blog.getpelican.com/">Pelican</a>
+    &ndash;
+    <a href="https://gael-varoquaux.info/legal.html">Mentions légales</a>
+    </p>
+</footer>        </div>
+    </div>
+</div>
+    <script
+src="//cdnjs.cloudflare.com/ajax/libs/fitvids/1.0.1/jquery.fitvids.min.js"></script>
+    <script>
+        $(document).ready(function(){
+            $(".content").fitVids();
+        });
+    </script>
+    <script>
+    // Highlight the current section in the TOC
+(function () {
+    'use strict';
+    var SectionScroller = {
+        anchorTops: [],
+
+        el: {
+            anchors: document.querySelectorAll('.toc-backref'),
+            anchorLinks: document.querySelectorAll('a.reference.internal')
+        },
+        
+        forEach: function(array, callback, scope) {
+            for (var i = 0, ii = array.length; i < ii; i++) {
+                callback.call(scope, i, array[i]);
+            }
+        },
+
+        throttle: function (fn, threshhold, scope) {
+          threshhold = threshhold || (threshhold = 250);
+          var last;
+          var deferTimer;
+          return function () {
+            var context = scope || this;
+            var now = +new Date();
+            var args = arguments;
+            if (last && now < last + threshhold) {
+              // hold on to it
+              clearTimeout(deferTimer);
+              deferTimer = setTimeout(function () {
+                last = now;
+                fn.apply(context, args);
+              }, threshhold);
+            } else {
+              last = now;
+              fn.apply(context, args);
+            }
+          };
+        },
+        
+        mathSign: function (x) {
+            x = +x; // convert to a number
+            if (x === 0 || isNaN(x)) {
+                return x;
+            }
+            return x > 0 ? 1 : -1;
+        },
+
+        anchorGetter: function () {
+            var SS = SectionScroller;
+            for (var i = 0, max = SS.el.anchors.length; i < max; i++) {
+                SS.anchorTops[i] = SS.el.anchors[i].offsetTop;
+            }
+            for (var j = 0, jj = SS.anchorTops.length; j < jj; j++) {
+                if (SS.anchorTops[j] - 350 < window.scrollY) {
+                    for (var x = 0, xx = SS.el.anchors.length; x < xx; x++) {
+                        SS.el.anchorLinks[x].classList.remove('selected');
+                    }
+                    SS.el.anchorLinks[j].classList.add('selected');
+                }
+            }
+        },
+        
+        smooth: function (e) {
+            var id = e.currentTarget.getAttribute('href');
+            var node = document.querySelector(id);
+            var nodeTop = node.offsetTop;
+            var winTop = window.scrollY;
+            var sign = SectionScroller.mathSign(nodeTop);
+            var scrollAmnt;
+            var down; 
+            if (nodeTop > winTop) {
+                down = true;
+                scrollAmnt = nodeTop - winTop;
+            } else {
+                down = false;
+                scrollAmnt = Math.abs(winTop - nodeTop);
+            }
+            
+            var scroller = function () {
+                if (down) {
+                    window.scrollTo(0, window.scrollY + 1);
+                } else {
+                    window.scrollTo(0, window.scrollY - 1);
+                }
+                scrollAmnt--;
+                if (scrollAmnt > 0)  {
+                    window.requestAnimationFrame(scroller);
+                }
+            };
+            window.requestAnimationFrame(scroller);
+            e.preventDefault();
+        },
+        
+        smoothScroll: function(e) {
+            var id = e.currentTarget.getAttribute('href');
+            var node = document.querySelector(id);
+            var scrollContainer = node;
+            do { //find scroll container
+                scrollContainer = scrollContainer.parentNode;
+                if (!scrollContainer) return;
+                scrollContainer.scrollTop += 1;
+            } while (scrollContainer.scrollTop === 0);
+
+            var targetY = 0;
+            do { //find the top of target relatively to the container
+                if (node == scrollContainer) break;
+                targetY += node.offsetTop;
+            } while (node === node.offsetParent);
+
+            var scroll = function(c, a, b, i) {
+                i++; if (i > 30) return;
+                c.scrollTop = a + (b - a) / 30 * i;
+                setTimeout(function(){ scroll(c, a, b, i); }, 20);
+            };
+            // start scrolling
+            scroll(scrollContainer, scrollContainer.scrollTop, targetY, 0);
+            e.preventDefault();
+        },
+
+        events: function () {
+            var SS = SectionScroller;
+            window.addEventListener('scroll', SS.throttle(SS.anchorGetter, 150));
+            SS.forEach(SS.el.anchorLinks, function (index, link) {
+                link.addEventListener('click', SS.smooth);
+            });
+        },
+
+        init: function () {
+            SectionScroller.anchorGetter();
+            SectionScroller.events();
+        }
+    };
+
+    SectionScroller.init();
+})();
+</script>
+    <script>
+        var $top = $('.go-top');
+
+        // Show or hide the sticky footer button
+        $(window).scroll(function() {
+            if ($(this).scrollTop() > 200) {
+                $top.fadeIn(200);
+            } else {
+                $top.fadeOut(200);
+            }
+        });
+
+        // Animate the scroll to top
+        $top.click(function(event) {
+            event.preventDefault();
+            $('html, body').animate({scrollTop: 0}, 300);
+        })
+
+        // Makes sure that the href="#" attached to the <a> elements
+        // don't scroll you back up the page.
+        $('body').on('click', 'a[href="#"]', function(event) {
+            event.preventDefault();
+        });
+    </script>
+    <script  language="JavaScript" type="text/javascript">
+    /* From http://evirtus.net/pub/eflickrstream.asp */
+    /* Global variables */
+    var bolOnLoadRun=false;
+    var bolFlickrRun=false;
+    var objFlickrOutput=null;
+    
+    /* OnLoad events */
+    window.onload = function() {
+    bolOnLoadRun=true;
+    if (! /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ) {
+	eFlickrStream();
+    };
+    }
+    
+    /*
+    eFlickrStream - Lovely, lovely photos! :-)
+    - 02.08.2007 @ 14:33: Initial version
+    */
+    function eFlickrStream() {
+    if (!bolFlickrRun ) { return false; } else { bolFlickrRun=false; }
+    if ((!document.createElement) && (!document.getElementById) && (!document.getElementsByTagName) ) { return false; }// Test for required browser capabilities
+    
+    /*   *** Options/start ***   */
+    var strTarget='flickrstream';// Target container for the flickr badge (must allready exist in the document)
+    /*   *** Options/end ***     */
+    
+    if (!document.getElementById(strTarget)){return false;}// Exsist if target doesn't exsist
+    
+    var objTarget=document.getElementById(strTarget);
+    objTarget.appendChild(objFlickrOutput);// Append output
+    
+    objFlickrOutput=null;// We're done, delete stored variable value
+    objFlickr=null;
+    }
+    
+    /*
+    jsonFlickrFeed - Triggered when the Flickr json "feed" is loaded, generates Flickr photos output list item (Deefer "trigger method" from Patrick Quinn-Graham's DOM Flickr Badge)
+    - 02.08.2007 @ 14:33: Initial version
+    - 23.11.2007 @ 08:24: Updated to use eSetAttr(), enables the flickr link in IE
+    - 29.11.2007 @ 05:52: Some changes for easier configuration (of both options and text-strings)
+    */
+    function jsonFlickrFeed(objFlickr) {
+    if ((!document.createElement) && (!document.getElementById) && (!document.getElementsByTagName) ) { return false; }// Test for required browser capabilities
+    
+    /*   *** Options/start ***   */
+    var intMaxImages=10;// Maximum number of images to show (1-20)
+    var bolThumbSquare=true;// Load the square thumbnails
+    var intThumbWidth=75;// Thumbnail width (omitted if set to "0")
+    var strLightbox='flickrstream';// Lightbox "group name" (define to mark the thumbnails for lightbox usage, adds rel="lightbox[value]" to image links)
+    var strImgAlt='[title]';// Alternative title for images ("[title]" will be replaced by image title)
+    var strImgLinkTitle='View a larger version of \"[title]\"';// Link title for the image link
+    /*   *** Options/end ***     */
+    
+    var objElm,objTxt,objImg,objLnk,objTmp,strTmp;
+    var intPhotos=objFlickr.items.length;
+    var objOut=document.createElement('ul');
+    objOut.setAttribute('class','flickrlist');
+    
+    for (var iCntA=0; ( (iCntA<intPhotos) && (iCntA<intMaxImages)); iCntA++) {
+    
+	objElm=document.createElement('li');// Create item container element (<li>)
+    
+	objLnk=document.createElement('a');// Create link (to the large(r) photo)
+	objLnk.setAttribute('href',objFlickr.items[iCntA].link);
+	objLnk.setAttribute('title',strImgLinkTitle.replace('[title]',objFlickr.items[iCntA].title));
+	if (strLightbox!=''){objLnk.setAttribute('rel','lightbox['+strLightbox+']');}// Add relation value for lightbox usage
+    
+	strTmp=objFlickr.items[iCntA].media.m;// Retreive thumbnail URI
+	if (bolThumbSquare){strTmp=strTmp.replace('_m.jpg','_s.jpg');}// Swap default thumbnail for square...
+    
+	objImg=document.createElement('img');// Main thumbnail
+	eSetAttr(objImg,'class','photo');
+	objImg.setAttribute('src',strTmp);
+	objImg.setAttribute('alt',strImgAlt.replace('[title]',objFlickr.items[iCntA].title));
+	if (intThumbWidth!=0){objImg.setAttribute('width',intThumbWidth);}
+    
+	objLnk.appendChild(objImg);// Append thumbnail to link
+	objElm.appendChild(objLnk);// Append link to container (li)
+
+	objOut.appendChild(objElm);// Append container to output object
+	}
+    
+    objFlickrOutput=objOut;// Store output for later use...
+    
+    if (bolOnLoadRun) {
+	eFlickrStream();
+	}
+    else {
+	bolFlickrRun=true;
+	}
+    }
+    
+    /*
+    eSetAttr/eGetAttr - An attempt to tame IE's weird DOM model
+    - 22.11.2007 @ 12:50 - Initial version
+    */
+    function eSetAttr(objTarget,strAttr,strValue) {
+    if (typeof window.attachEvent!='undefined' && typeof window.opera=='undefined') {
+    //    //Set attributes for IE
+	switch (strAttr) {
+	    case('class'):
+		objTarget.setAttribute('className',strValue);
+		break;
+	    case('style'):
+		objTarget.style.cssText=strValue;
+		break;
+	    default:
+		objTarget.setAttribute(strAttr,strValue);
+		break;
+	    }
+	}
+    else {
+    //    //Set attributes for /Other browsers/
+	objTarget.setAttribute(strAttr,strValue);
+	}
+    //66885349@N03
+    }
+    </script>
+    <script type="text/javascript" src="https://api.flickr.com/services/feeds/photos_public.gne?id=66885349@N03&amp;format=json&amp;" defer="defer"></script>
+</body>
+</html>
