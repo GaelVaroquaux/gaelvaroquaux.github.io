@@ -23,9 +23,9 @@ tradeoff is more important than ever.&lt;/p&gt;
 &lt;li&gt;&lt;a class="reference internal" href="#the-race-for-scale-continued-justified-by-impressive-feats" id="toc-entry-1"&gt;The race for scale continued, justified by impressive feats&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a class="reference internal" href="#and-the-bill-kept-growing" id="toc-entry-2"&gt;And the bill kept growing&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a class="reference internal" href="#but-buyers-choose-quality-at-a-given-price" id="toc-entry-3"&gt;But buyers choose quality at a given price&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a class="reference internal" href="#what-we-got-right-and-what-we-missed" id="toc-entry-4"&gt;What we got right, and what we missed&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a class="reference internal" href="#three-years-on-tradeoffs-drive-the-r-d-agenda" id="toc-entry-5"&gt;Three years on: tradeoffs drive the R&amp;amp;D agenda&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a class="reference internal" href="#so-what-did-2-years-of-ai-evolution-tell-us" id="toc-entry-6"&gt;So, what did 2 years of AI evolution tell us?&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#our-claims-revisited-frontier-and-usage-disconnect" id="toc-entry-4"&gt;Our claims, revisited: frontier and usage disconnect&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#as-tradeoffs-drive-ai-usage-r-d-pushes-them" id="toc-entry-5"&gt;As tradeoffs drive AI usage, R&amp;amp;D pushes them&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#the-dynamics-of-ai-evolution-beyond-the-scale-narrative" id="toc-entry-6"&gt;The dynamics of AI evolution, beyond the scale narrative&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/div&gt;
 &lt;p&gt;Two years ago, during the Christmas break, Meredith Whittaker, Sasha
@@ -173,8 +173,8 @@ eleven months earlier &lt;a class="footnote-reference" href="#epoch-tweet" id="f
 &lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;/div&gt;
-&lt;div class="section" id="what-we-got-right-and-what-we-missed"&gt;
-&lt;h2&gt;&lt;a class="toc-backref" href="#toc-entry-4"&gt;What we got right, and what we missed&lt;/a&gt;&lt;/h2&gt;
+&lt;div class="section" id="our-claims-revisited-frontier-and-usage-disconnect"&gt;
+&lt;h2&gt;&lt;a class="toc-backref" href="#toc-entry-4"&gt;Our claims, revisited: frontier and usage disconnect&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Three claims of our paper held. &lt;strong&gt;The unsustainable trajectory&lt;/strong&gt;: see the
 terawatt-hours and the capital expenditure above. &lt;strong&gt;The limited need for
 scale&lt;/strong&gt;: most tokens now serve cheap, open, small models.
@@ -215,10 +215,11 @@ concentrated; the usage much less so.&lt;/p&gt;
 &lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;/div&gt;
-&lt;div class="section" id="three-years-on-tradeoffs-drive-the-r-d-agenda"&gt;
-&lt;h2&gt;&lt;a class="toc-backref" href="#toc-entry-5"&gt;Three years on: tradeoffs drive the R&amp;amp;D agenda&lt;/a&gt;&lt;/h2&gt;
-&lt;p&gt;Keeping in mind the tradeoffs suggests the developments crucial to the
-technological landscape:&lt;/p&gt;
+&lt;div class="section" id="as-tradeoffs-drive-ai-usage-r-d-pushes-them"&gt;
+&lt;h2&gt;&lt;a class="toc-backref" href="#toc-entry-5"&gt;As tradeoffs drive AI usage, R&amp;amp;D pushes them&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;We’re seeing that AI usage is driven by cost-capabilities tradeoffs.
+Hence the crucial developments to technological landscape are around
+pushing these tradeoffs:&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Mid-sized models as a first-class target.&lt;/strong&gt; The cheap end of the
 frontier is where quality moves fastest, and it is where most usage
 sits. Progress there –better data recipes, distillation, in-context
@@ -231,15 +232,15 @@ are cheaper to build, iterate, and share.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Evaluations that report cost.&lt;/strong&gt; Our paper’s simplest recommendation
 aged best: publish compute and cost next to accuracy. Benchmarks that
 ignore price increasingly describe a market disconnected from economics.&lt;/p&gt;
-&lt;p&gt;And throughout, build open: models, but also recipes, harnesses and
-evaluations. These are the parts that turn a model into a useful tool or
-a product, the last mile to bring value.&lt;/p&gt;
+&lt;p&gt;Crucial to AI development is to build open: models, but also recipes,
+harnesses and evaluations. These are the parts that turn a model into a
+useful tool or a product, the last mile to bring value.&lt;/p&gt;
 &lt;div class="line-block"&gt;
 &lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;/div&gt;
-&lt;div class="section" id="so-what-did-2-years-of-ai-evolution-tell-us"&gt;
-&lt;h2&gt;&lt;a class="toc-backref" href="#toc-entry-6"&gt;So, what did 2 years of AI evolution tell us?&lt;/a&gt;&lt;/h2&gt;
+&lt;div class="section" id="the-dynamics-of-ai-evolution-beyond-the-scale-narrative"&gt;
+&lt;h2&gt;&lt;a class="toc-backref" href="#toc-entry-6"&gt;The dynamics of AI evolution, beyond the scale narrative&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Three central claims of our paper have been important factors of the
 recent dynamics in AI: &lt;em&gt;1)&lt;/em&gt; The unsustainable cost, and worse than we
 wrote; &lt;em&gt;2)&lt;/em&gt; The narrow focus of the narrative on scale, which is
@@ -248,13 +249,12 @@ concentration of power, where the capital is still concentrated, but less so
 the usage.&lt;/p&gt;
 &lt;p&gt;Bigger is better is a tradeoff, not a race. At the frontier, scale buys
 records; for the rest of the market, time buys the same capability for
-less. The price of the scale-first paradigm is now counted in terawatt-hours; the
-alternative is counted in tokens. The science of measurement
-&lt;a class="footnote-reference" href="#measurement-science" id="footnote-reference-20"&gt;[17]&lt;/a&gt; adds a caution as the field chooses its metrics:
-when a measure becomes a target, it ceases to be a good measure
-&lt;a class="footnote-reference" href="#goodhart" id="footnote-reference-21"&gt;[18]&lt;/a&gt;. Whether
-the next three years optimize for value rather than for size
-will be central to the impact of AI.&lt;/p&gt;
+less. The price of the scale-first paradigm is now counted in
+terawatt-hours; but the value of AI comes from the use made of it. The
+science of measurement tells us how hard it is to define good metrics
+&lt;a class="footnote-reference" href="#measurement-science" id="footnote-reference-20"&gt;[17]&lt;/a&gt;. And when a measure becomes a target, it ceases
+to be a good measure &lt;a class="footnote-reference" href="#goodhart" id="footnote-reference-21"&gt;[18]&lt;/a&gt;. Whether the next three years optimize
+for value rather than for size will be central to the impact of AI.&lt;/p&gt;
 &lt;p&gt;A crucial open question is: as AI technologies develop, what fraction of
 day-to-day needs can be solved with local commodity hardware?&lt;/p&gt;
 &lt;div class="line-block"&gt;
