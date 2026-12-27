@@ -1,5 +1,449 @@
 <?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><title>Gaël Varoquaux - science</title><link href="https://gael-varoquaux.info/" rel="alternate"></link><link href="https://gael-varoquaux.info/feeds/science.atom.xml" rel="self"></link><id>https://gael-varoquaux.info/</id><updated>2026-12-05T00:00:00+01:00</updated><entry><title>New results: many cross-validating splits are more useful than expected</title><link href="https://gael-varoquaux.info/science/new-results-many-cross-validating-splits-are-more-useful-than-expected.html" rel="alternate"></link><published>2026-12-05T00:00:00+01:00</published><updated>2026-12-05T00:00:00+01:00</updated><author><name>Gaël Varoquaux</name></author><id>tag:gael-varoquaux.info,2026-12-05:/science/new-results-many-cross-validating-splits-are-more-useful-than-expected.html</id><summary type="html">&lt;p&gt;Machine learning progresses through benchmarks, driving acceptance of new
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Gaël Varoquaux - science</title><link href="https://gael-varoquaux.info/" rel="alternate"></link><link href="https://gael-varoquaux.info/feeds/science.atom.xml" rel="self"></link><id>https://gael-varoquaux.info/</id><updated>2026-12-28T00:00:00+01:00</updated><entry><title>Did bigger-is-better AI age well? Revisiting our price-of-scale paper</title><link href="https://gael-varoquaux.info/science/bigger-is-better-revisited.html" rel="alternate"></link><published>2026-12-28T00:00:00+01:00</published><updated>2026-12-28T00:00:00+01:00</updated><author><name>Gaël Varoquaux</name></author><id>tag:gael-varoquaux.info,2026-12-28:/science/bigger-is-better-revisited.html</id><summary type="html">&lt;div class="admonition note"&gt;
+&lt;p class="first admonition-title"&gt;Note&lt;/p&gt;
+&lt;p class="last"&gt;Two years ago, Sasha Luccioni, Meredith Whittaker, and myself wrote
+a paper analysing the “bigger is better” paradigm in AI. We argued
+that the race to scale rested on a simplified story about progress,
+and that its costs were unsustainable. In this post, I revisite the
+claims with two …&lt;/p&gt;&lt;/div&gt;</summary><content type="html">&lt;div class="admonition note"&gt;
+&lt;p class="first admonition-title"&gt;Note&lt;/p&gt;
+&lt;p class="last"&gt;Two years ago, Sasha Luccioni, Meredith Whittaker, and myself wrote
+a paper analysing the “bigger is better” paradigm in AI. We argued
+that the race to scale rested on a simplified story about progress,
+and that its costs were unsustainable. In this post, I revisite the
+claims with two years of data. I find that the bill kept growing as
+expected, scale did deliver spectacular research results, but these
+remained feats, and the market is shifting to cheap, open, small
+models. Our argument that what matters in AI is the scale-performance
+tradeoff is more important than ever.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class="contents topic" id="contents"&gt;
+&lt;p class="topic-title"&gt;&lt;a class="reference internal" href="#top"&gt;Contents&lt;/a&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#the-race-for-scale-continued-justified-by-impressive-feats" id="toc-entry-1"&gt;The race for scale continued, justified by impressive feats&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#and-the-bill-kept-growing" id="toc-entry-2"&gt;And the bill kept growing&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#but-buyers-choose-quality-at-a-given-price" id="toc-entry-3"&gt;But buyers choose quality at a given price&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#what-we-got-right-and-what-we-missed" id="toc-entry-4"&gt;What we got right, and what we missed&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#three-years-on-tradeoffs-drive-the-r-d-agenda" id="toc-entry-5"&gt;Three years on: tradeoffs drive the R&amp;amp;D agenda&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a class="reference internal" href="#so-what-did-2-years-of-ai-evolution-tell-us" id="toc-entry-6"&gt;So, what did 2 years of AI evolution tell us?&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;p&gt;Two years ago, during the Christmas break, Meredith Whittaker, Sasha
+Luccioni and I finished our paper &lt;em&gt;“Hype, Sustainability, and the Price
+of the Bigger-is-Better Paradigm in AI”&lt;/em&gt; &lt;a class="footnote-reference" href="#paper" id="footnote-reference-1"&gt;[1]&lt;/a&gt;. Our points were that
+the bigger-is-better story (that AI progress comes from ever larger
+models trained on ever more data &lt;a class="footnote-reference" href="#bitter" id="footnote-reference-2"&gt;[2]&lt;/a&gt;) is a simplified narrative
+that ignores other sources of progress, and that it focuses research on
+the problems that scale can solve, at a cost that could not be sustained.
+Does this still hold? Here is an updated analysis: the data of the past
+two years has a lot to say.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="section" id="the-race-for-scale-continued-justified-by-impressive-feats"&gt;
+&lt;h2&gt;&lt;a class="toc-backref" href="#toc-entry-1"&gt;The race for scale continued, justified by impressive feats&lt;/a&gt;&lt;/h2&gt;
+&lt;div class="figure align-right"&gt;
+&lt;img alt="" src="attachments/bigger_is_better/fig_maths_progress.png" /&gt;
+&lt;p class="caption"&gt;Best score on FrontierMath by model release date. Data: Epoch AI,
+corrected sets. The scripts regenerating the figures of this post
+are attached to it &lt;a class="footnote-reference" href="#scripts" id="footnote-reference-3"&gt;[18]&lt;/a&gt;.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;The most visible change is that the frontier moved, spectacularly, on
+research-level mathematics. Epoch AI’s FrontierMath benchmark is made
+of unpublished problems from working research mathematicians. At its
+launch, in November 2024, the best models solved fewer than 2% of the
+problems. Two years later, the best scores exceed 95% on the first
+three tiers, and the hardest tier, introduced in April 2025 with about
+5% solved, was fully solved by September 2026.&lt;/p&gt;
+&lt;p&gt;Results went beyond benchmarks. AlphaEvolve improved the best known
+bound on Erdős’s minimum-overlap problem, and about ten open problems of the Erdős list have since
+been resolved with AI assistance &lt;a class="footnote-reference" href="#erdos" id="footnote-reference-4"&gt;[3]&lt;/a&gt;. OpenAI announced a proof
+that Navier–Stokes flows develop singularities, obtained with up to
+ten thousand AI agents and formalized in the Lean proof assistant
+&lt;a class="footnote-reference" href="#navier" id="footnote-reference-5"&gt;[5]&lt;/a&gt;. In November, Levent Alpöge published a proof of the Riemann
+hypothesis, developed with Claude and certified within a day by the
+Lean community &lt;a class="footnote-reference" href="#riemann" id="footnote-reference-6"&gt;[6]&lt;/a&gt;. These are genuine results where big AI paid
+off.&lt;/p&gt;
+&lt;p&gt;Indeed, these records did not come from modest machines. They belong to the
+largest models on the market. GPT-6 Astra, the system that solved the
+last outstanding FrontierMath problems in September, was trained on an
+estimated 9.4 x 10^26 FLOP, about forty-five times the training
+compute of GPT-4 three and a half years earlier &lt;a class="footnote-reference" href="#epoch-models" id="footnote-reference-7"&gt;[4]&lt;/a&gt;. The
+Riemann proof was carried by Claude, one of the largest commercial
+systems; its released form spans seventeen million lines of Lean,
+backed by an estimated 250,000 pages of machine-generated mathematics
+&lt;a class="footnote-reference" href="#riemann" id="footnote-reference-8"&gt;[6]&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;They are, however, feats. They say little about the tasks for which
+organizations actually buy AI: drafting, coding, classifying,
+searching.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="section" id="and-the-bill-kept-growing"&gt;
+&lt;h2&gt;&lt;a class="toc-backref" href="#toc-entry-2"&gt;And the bill kept growing&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;The claim of our paper that aged best – unfortunately – concerns
+cost. Training compute for frontier models has kept growing by a factor
+4 to 5 per year, faster than hardware improves; the amortized cost of
+the largest training runs grows by 2.4x per year (3.5x on a broader
+accounting) &lt;a class="footnote-reference" href="#epoch-trends" id="footnote-reference-9"&gt;[7]&lt;/a&gt;. GPT-4’s training run, estimated at about
+$40m in 2023, is now a mid-tier budget: the most expensive runs to
+date, Grok 4 and GPT-4.5, cost near $400m, and Epoch AI projects that
+the biggest will pass $1bn by 2027.&lt;/p&gt;
+&lt;div class="figure align-center"&gt;
+&lt;img alt="" src="attachments/bigger_is_better/fig_trends_cost.png" style="width: 60%;" /&gt;
+&lt;p class="caption"&gt;Training cost of AI systems with a published estimate, in constant
+2023 dollars. Data: Epoch AI models database, December 2026.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Electricity tells the same story on the scale of power grids. The IEA
+estimated that data centres consumed 415 TWh in 2024, about 1.5% of the
+world’s electricity, and expects that to double by 2030, to 945 TWh,
+more than Japan consumes. AI-optimised data centres drive the growth:
+their demand should quadruple by 2030, and in the United States data
+centres already account for about half of the growth in electricity
+demand &lt;a class="footnote-reference" href="#iea" id="footnote-reference-10"&gt;[8]&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Efficiency does keeps improving, and demand eats it, as we predicted. On
+OpenRouter, a large inference marketplace, the number of tokens served
+grew 44-fold in 2026 while the price per token fell by 83%; spending
+still grew 7.6-fold &lt;a class="footnote-reference" href="#jevons" id="footnote-reference-11"&gt;[9]&lt;/a&gt;. Better algorithms have so far meant more
+AI, not less electricity: the rebound effect we were worried about.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="section" id="but-buyers-choose-quality-at-a-given-price"&gt;
+&lt;h2&gt;&lt;a class="toc-backref" href="#toc-entry-3"&gt;But buyers choose quality at a given price&lt;/a&gt;&lt;/h2&gt;
+&lt;div class="figure align-right"&gt;
+&lt;img alt="" src="attachments/bigger_is_better/fig_pareto_2026.png" style="width: 90%;" /&gt;
+&lt;p class="caption"&gt;Quality (Artificial Analysis intelligence index) against input
+price; each dot is a model, colored by release date. Data:
+OpenRouter, December 2026.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;While scale dominated the news, the market moved otherwise. A buyer is
+indeed not driven by model size, but quality, and price matters.
+On the Artificial Analysis intelligence index, the Pareto front – the
+cheapest model reaching each quality level – has moved up every
+period, in every domain we checked. Over six months, the same price
+bought 2.5 times the quality.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Inspecting the consumption of tokens on openrouter reveals the choices of
+users. The largest traffic sits on models costing a few cents per million
+tokens, DeepSeek V4.1 Flash at $0.04 and GLM 5.3 Flash at $0.06. Of the
+ten highest-scoring models on the intelligence index, only two took more
+than 1% of November’s tokens &lt;a class="footnote-reference" href="#openrouter" id="footnote-reference-12"&gt;[10]&lt;/a&gt;. Open-weight models went from
+a third to three quarters of tokens served in twelve months, with peaks
+above 80%; spending on them lags, near 29% &lt;a class="footnote-reference" href="#state-of-ai" id="footnote-reference-13"&gt;[11]&lt;/a&gt;.&lt;/p&gt;
+&lt;div class="figure align-center"&gt;
+&lt;img alt="" src="attachments/bigger_is_better/fig_usage_price.png" style="width: 70%;" /&gt;
+&lt;p class="caption"&gt;Weekly token volume on OpenRouter by model, December 2025 to
+November 2026, colored by input price. Inset: share of tokens served
+by open-weight models. Data: OpenRouter.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="figure align-right"&gt;
+&lt;img alt="" src="attachments/bigger_is_better/epoch_eci_laptop.jpg" /&gt;
+&lt;p class="caption"&gt;Frontier capability reaches small open models in about a year.
+Chart: &lt;a class="reference external" href="https://x.com/EpochAIResearch/status/2135477104666108415"&gt;Epoch AI&lt;/a&gt;,
+December 2026.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Frontier capability do not stay exclusive for long. On Epoch’s
+capabilities index, small-ish open-weight models – under 40bn parameters,
+that fits on a high-end laptop – have matched the best frontier models
+about eleven months after their release. In December, Meta’s
+30bn-parameter Muse Glimmer 1.5 scored near GPT-5.2 Pro, released
+eleven months earlier &lt;a class="footnote-reference" href="#epoch-tweet" id="footnote-reference-14"&gt;[12]&lt;/a&gt;. Accuracy of open models at or below 9bn parameters on the
+hardest MATH problems went from 2% to 50% in fourteen months, and the
+best model under $0.1 per million tokens went from a score of 4 to 47
+in sixteen months &lt;a class="footnote-reference" href="#tulu" id="footnote-reference-15"&gt;[13]&lt;/a&gt;.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="section" id="what-we-got-right-and-what-we-missed"&gt;
+&lt;h2&gt;&lt;a class="toc-backref" href="#toc-entry-4"&gt;What we got right, and what we missed&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;Three claims of our paper held. &lt;strong&gt;The unsustainable trajectory&lt;/strong&gt;: see the
+terawatt-hours and the capital expenditure above. &lt;strong&gt;The limited need for
+scale&lt;/strong&gt;: most tokens now serve cheap, open, small models.
+&lt;strong&gt;Purpose-specific beats generic&lt;/strong&gt;: recent work shows that small models,
+given an automatically adapted harness of instructions, tools and
+orchestration, recover about 90% of frontier performance on routine
+business tasks at about 4% of the cost &lt;a class="footnote-reference" href="#harness" id="footnote-reference-16"&gt;[14]&lt;/a&gt;. This fits a wider
+picture in which AI systems mix models of many sizes, routing easy
+queries to small ones, escalating the hard ones, distilling the large
+into the small &lt;a class="footnote-reference" href="#small-survey" id="footnote-reference-17"&gt;[15]&lt;/a&gt;.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;While we argued that scale comes with diminishing returns, I agree that
+scale delivered, on research mathematics.&lt;/p&gt;
+&lt;p&gt;However, deeper scrutiny reveals a more nuanced picture than big AI being
+the sole driver of these successes in maths. Human checks were repeatedly
+necessary. OpenAI’s Lean proof of Navier–Stokes
+mistranslates its own prose proof in places &lt;a class="footnote-reference" href="#navier" id="footnote-reference-18"&gt;[5]&lt;/a&gt;. And the Riemann
+proof, while correct, was released as seventeen million lines of
+machine-checked code, an object no human could read. It became usable
+mathematics only in the following weeks, through the work of a loose,
+worldwide collective of mathematicians, themselves assisted by AI
+tools: they audited what the code actually proved, trimmed millions of
+lines, and reduced it to a 300,000-line distillation from which the
+first readable proofs are now written &lt;a class="footnote-reference" href="#riemann" id="footnote-reference-19"&gt;[6]&lt;/a&gt;. Verification and
+understanding still ran through people.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;A key message of our paper, that I feel is still of uttermost importance,
+is &lt;strong&gt;concentration of power&lt;/strong&gt;. Training frontier models takes commitments
+of hundreds of billions of dollars and gigawatts of power. But here the
+unfolding story is nuanced: deployment has diffused. Open weights,
+independent hosting providers, and models out of Chinese labs now carry
+most of the traffic of the largest open marketplace. The capital is
+concentrated; the usage much less so.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="section" id="three-years-on-tradeoffs-drive-the-r-d-agenda"&gt;
+&lt;h2&gt;&lt;a class="toc-backref" href="#toc-entry-5"&gt;Three years on: tradeoffs drive the R&amp;amp;D agenda&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;Keeping in mind the tradeoffs suggests the developments crucial to the
+technological landscape:&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Mid-sized models as a first-class target.&lt;/strong&gt; The cheap end of the
+frontier is where quality moves fastest, and it is where most usage
+sits. Progress there – better data recipes, distillation, in-context
+learning – benefits everyone, not only those who can afford the race.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Harnesses, not only weights.&lt;/strong&gt; If automated harness adaptation buys
+90% of frontier performance at 4% of the cost &lt;a class="reference external" href="https://arxiv.org/abs/2607.08938"&gt;[Yang et al, 2026]&lt;/a&gt;, then instructions, tools, and
+orchestration loops carry much of the value. They are also where labs
+without frontier budgets can develop solutions beyond scale: harnesses
+are cheap to build, iterate, and share.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Evaluations that report cost.&lt;/strong&gt; Our paper’s simplest recommendation
+aged best: publish compute and cost next to accuracy. Benchmarks that
+ignore price increasingly describe a market nobody shops in.&lt;/p&gt;
+&lt;p&gt;And throughout, build open: models, but also recipes, harnesses and
+evaluations. These are the parts that turn a model into a useful tool or
+a product, the last mile to bring value.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="section" id="so-what-did-2-years-of-ai-evolution-tell-us"&gt;
+&lt;h2&gt;&lt;a class="toc-backref" href="#toc-entry-6"&gt;So, what did 2 years of AI evolution tell us?&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;Three central claims of our paper have been important factors of the
+recent dynamics in AI: &lt;em&gt;1)&lt;/em&gt; The unsustainable cost, and worse than we
+wrote; &lt;em&gt;2)&lt;/em&gt; The narrow focus of the narrative on scale, which is
+important for the frontier but less for the market; &lt;em&gt;3)&lt;/em&gt; The
+concentration of power, where the capital is still concentrated, bit less
+the usage.&lt;/p&gt;
+&lt;p&gt;Bigger is better is a tradeoff, not a race. At the frontier, scale buys
+records; for the rest of the market, time buys the same capability for
+less. The price of the paradigm is now counted in terawatt-hours; the
+alternative is counted in tokens. The science of measurement
+&lt;a class="footnote-reference" href="#measurement-science" id="footnote-reference-20"&gt;[16]&lt;/a&gt; adds a caution as the field chooses its metrics:
+when a measure becomes a target, it ceases to be a good measure
+&lt;a class="footnote-reference" href="#goodhart" id="footnote-reference-21"&gt;[17]&lt;/a&gt;. Whether
+the next three years optimize for value rather than for size
+will be central to the impact of AI.&lt;/p&gt;
+&lt;div class="line-block"&gt;
+&lt;div class="line"&gt;&lt;br /&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="topic"&gt;
+&lt;p class="topic-title"&gt;The paper and the figures&lt;/p&gt;
+&lt;p&gt;The paper: &lt;em&gt;“Hype, Sustainability, and the Price of the
+Bigger-is-Better Paradigm in AI”&lt;/em&gt;, FAccT 2025 (&lt;a class="reference external" href="https://dl.acm.org/doi/10.1145/3715275.3732006"&gt;ACM&lt;/a&gt;, &lt;a class="reference external" href="https://arxiv.org/abs/2409.14160"&gt;arXiv&lt;/a&gt;). The figures of this post can be
+regenerated from the attached scripts &lt;a class="footnote-reference" href="#scripts" id="footnote-reference-22"&gt;[18]&lt;/a&gt; ; the data come
+from Epoch AI and OpenRouter, accessed December 2026.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class="topic"&gt;
+&lt;p class="topic-title"&gt;Related posts&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;a class="reference external" href="./will-intellectual-bulldozers-solve-math.html"&gt;Will intellectual bulldozers solve math?&lt;/a&gt;, on the Erdős
+results&lt;/li&gt;
+&lt;li&gt;&lt;a class="reference external" href="./how-much-plagiarism-is-there-in-the-mathematical-genius-of-big-ai.html"&gt;How much plagiarism is there in the mathematical genius of big
+AI?&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;table class="docutils footnote" frame="void" id="paper" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;&lt;a class="fn-backref" href="#footnote-reference-1"&gt;[1]&lt;/a&gt;&lt;/td&gt;&lt;td&gt;Varoquaux, Luccioni, Whittaker, &lt;em&gt;Hype, Sustainability, and
+the Price of the Bigger-is-Better Paradigm in AI&lt;/em&gt;, ACM FAccT 2025
+(&lt;a class="reference external" href="https://dl.acm.org/doi/10.1145/3715275.3732006"&gt;doi:10.1145/3715275.3732006&lt;/a&gt;,
+&lt;a class="reference external" href="https://arxiv.org/abs/2409.14160"&gt;arXiv:2409.14160&lt;/a&gt;).&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="bitter" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;&lt;a class="fn-backref" href="#footnote-reference-2"&gt;[2]&lt;/a&gt;&lt;/td&gt;&lt;td&gt;The two quotes that anchor the narrative: Krizhevsky,
+Sutskever and Hinton (2012), “our results can be improved simply by
+waiting for faster GPUs and bigger datasets”; R. Sutton, &lt;em&gt;The bitter
+lesson&lt;/em&gt; (2019), “leveraging computation is ultimately the most
+effective”.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="erdos" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;&lt;a class="fn-backref" href="#footnote-reference-4"&gt;[3]&lt;/a&gt;&lt;/td&gt;&lt;td&gt;&lt;em&gt;AlphaEvolve&lt;/em&gt; (&lt;a class="reference external" href="https://arxiv.org/abs/2506.13131"&gt;arXiv:2506.13131&lt;/a&gt;) improved the best known bound
+on the minimum-overlap problem. The open Erdős problems are tracked
+at &lt;a class="reference external" href="https://www.erdosproblems.com/"&gt;erdosproblems.com&lt;/a&gt;; about ten
+have been resolved with AI assistance so far.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="epoch-models" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;&lt;a class="fn-backref" href="#footnote-reference-7"&gt;[4]&lt;/a&gt;&lt;/td&gt;&lt;td&gt;Epoch AI models database, December 2026 export:
+GPT-6 Astra (September 2026) at 9.4 x 10&lt;sup&gt;26&lt;/sup&gt; FLOP of training
+compute, GPT-4 (March 2023) at 2.1 x 10&lt;sup&gt;25&lt;/sup&gt; FLOP. Per Epoch
+AI, the last outstanding FrontierMath Tier-4 problems were solved by
+GPT-6 Astra.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="navier" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;[5]&lt;/td&gt;&lt;td&gt;&lt;em&gt;(&lt;a class="fn-backref" href="#footnote-reference-5"&gt;1&lt;/a&gt;, &lt;a class="fn-backref" href="#footnote-reference-18"&gt;2&lt;/a&gt;)&lt;/em&gt; OpenAI, &lt;em&gt;On the Navier–Stokes Millennium Prize Problem&lt;/em&gt;,
+September 2026, with up to 10,000 agents and a Lean formalization.
+An arXiv note later found that the Lean proof mistranslates the
+prose proof in places. Alpöge and Buckmaster subsequently released a
+proof of unforced blowup. Background: &lt;em&gt;Navier–Stokes priority
+controversy&lt;/em&gt; (Wikipedia).&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="riemann" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;[6]&lt;/td&gt;&lt;td&gt;&lt;em&gt;(&lt;a class="fn-backref" href="#footnote-reference-6"&gt;1&lt;/a&gt;, &lt;a class="fn-backref" href="#footnote-reference-8"&gt;2&lt;/a&gt;, &lt;a class="fn-backref" href="#footnote-reference-19"&gt;3&lt;/a&gt;)&lt;/em&gt; Announced on November 20, 2026 by L. Alpöge, developed
+with Claude: RH and GRH for Dirichlet L-functions, as ~17m lines of
+Lean (&lt;a class="reference external" href="https://alpo.ge/remark.pdf"&gt;statement&lt;/a&gt;). Certified on
+November 21 by the Lean and Mathlib communities: all 175,187 modules
+replayed through the kernel, an independent kernel, and a check that
+the proved statement matches Mathlib’s (&lt;a class="reference external" href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/"&gt;Lean community post&lt;/a&gt;;
+see also &lt;a class="reference external" href="https://doi.org/10.1038/d41586-026-03812-7"&gt;Nature&lt;/a&gt;). It
+became usable through a collective effort: “Lean golf” trimmed ~30%
+of it in days, and Luke Sernau’s 300,000-line distillation
+(&lt;a class="reference external" href="https://github.com/lsernau/grh-lean"&gt;github.com/lsernau/grh-lean&lt;/a&gt;), of which only ~122k lines
+are the new argument, now carries the first readable written proofs
+(B. Liu, November 2026). Account of the effort: &lt;em&gt;Science&lt;/em&gt;, “Inside
+the global effort to make sense of AI’s massive Riemann proof”,
+November 30, 2026.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="epoch-trends" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;&lt;a class="fn-backref" href="#footnote-reference-9"&gt;[7]&lt;/a&gt;&lt;/td&gt;&lt;td&gt;&lt;a class="reference external" href="https://epoch.ai/trends"&gt;Epoch AI, Trends&lt;/a&gt;:
+frontier training compute grows 4-5x per year since 2020; training
+cost 3.5x per year (2.4x on amortized hardware and energy since
+2016); the largest runs projected past $1bn by 2027.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="iea" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;&lt;a class="fn-backref" href="#footnote-reference-10"&gt;[8]&lt;/a&gt;&lt;/td&gt;&lt;td&gt;IEA, &lt;em&gt;Energy and AI&lt;/em&gt; (2025): data centres at 415 TWh in 2024,
+945 TWh by 2030, above Japan’s consumption; AI-optimised data
+centres x4 by 2030. IEA, &lt;em&gt;Electricity 2026&lt;/em&gt;: in the US, data centres
+near half of electricity-demand growth to 2030; 2025 saw +17%
+demand, $565bn invested.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="jevons" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;&lt;a class="fn-backref" href="#footnote-reference-11"&gt;[9]&lt;/a&gt;&lt;/td&gt;&lt;td&gt;OpenRouter, &lt;em&gt;Is Jevons paradox holding?&lt;/em&gt; (November 2026):
+tokens x44 in 2026, price per token -83%, spend x7.6.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="openrouter" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;&lt;a class="fn-backref" href="#footnote-reference-12"&gt;[10]&lt;/a&gt;&lt;/td&gt;&lt;td&gt;OpenRouter rankings and benchmarks, accessed December
+2026: DeepSeek V4.1 Flash ($0.04 per million input tokens) and GLM
+5.3 Flash ($0.06) carry the largest traffic; of the ten best models
+on the AA intelligence index, only two took more than 1% of
+November tokens.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="state-of-ai" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;&lt;a class="fn-backref" href="#footnote-reference-13"&gt;[11]&lt;/a&gt;&lt;/td&gt;&lt;td&gt;OpenRouter, &lt;em&gt;State of AI 2026&lt;/em&gt; (December 2026):
+open-weight models served 31% of tokens in December 2025, 78% in
+November 2026, but only ~29% of spending.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="epoch-tweet" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;&lt;a class="fn-backref" href="#footnote-reference-14"&gt;[12]&lt;/a&gt;&lt;/td&gt;&lt;td&gt;Epoch AI, December 22, 2026, on X
+(&lt;a class="reference external" href="https://x.com/EpochAIResearch/status/2135477104666108415"&gt;&amp;#64;EpochAIResearch&lt;/a&gt;):
+open-weight models under 40bn parameters match the frontier about
+11 months later on the Epoch Capabilities Index; Meta’s Muse Glimmer
+1.5 (30bn) scores near GPT-5.2 Pro of eleven months earlier and
+fits on a 48GB MacBook at 4-bit precision.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="tulu" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;&lt;a class="fn-backref" href="#footnote-reference-15"&gt;[13]&lt;/a&gt;&lt;/td&gt;&lt;td&gt;MATH numbers: Open-LLM-Leaderboard v2, open models of 9bn
+parameters and below, 2023-2025; the jump owes much to open recipes
+such as Tülu 3. Index numbers: Artificial Analysis intelligence
+index, models under $0.1 per million tokens, August 2025 - December
+2026.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="harness" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;&lt;a class="fn-backref" href="#footnote-reference-16"&gt;[14]&lt;/a&gt;&lt;/td&gt;&lt;td&gt;&lt;em&gt;Better Harnesses, Smaller Models&lt;/em&gt; (&lt;a class="reference external" href="https://arxiv.org/abs/2607.08938"&gt;arXiv:2607.08938&lt;/a&gt;): automatically adapted
+harnesses let small-model agents recover ~90% of large-model
+performance at ~4% of the cost on business tasks.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="small-survey" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;&lt;a class="fn-backref" href="#footnote-reference-17"&gt;[15]&lt;/a&gt;&lt;/td&gt;&lt;td&gt;Chen and Varoquaux, &lt;em&gt;What is the role of small
+models in the LLM era: a survey&lt;/em&gt;, Computational Linguistics, 2025.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="measurement-science" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;&lt;a class="fn-backref" href="#footnote-reference-20"&gt;[16]&lt;/a&gt;&lt;/td&gt;&lt;td&gt;Defining measurements to genuinely capture
+real-world relationships is hard in-itself &lt;a class="reference external" href="https://plato.stanford.edu/entries/measurement-science/"&gt;Stanford Encyclopedia of
+Philosophy&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="goodhart" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;&lt;a class="fn-backref" href="#footnote-reference-21"&gt;[17]&lt;/a&gt;&lt;/td&gt;&lt;td&gt;Goodhart’s law. C. Goodhart, &lt;em&gt;Problems of Monetary
+Management: The UK Experience&lt;/em&gt;, Reserve Bank of Australia (1975);
+the catchy wording is M. Strathern’s, &lt;em&gt;‘Improving ratings’: audit in
+the British University system&lt;/em&gt;, European Review 5, 305-321 (1997)
+(&lt;a class="reference external" href="https://doi.org/10.1017/S1062798700002660"&gt;doi:10.1017/S1062798700002660&lt;/a&gt;).&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table class="docutils footnote" frame="void" id="scripts" rules="none"&gt;
+&lt;colgroup&gt;&lt;col class="label" /&gt;&lt;col /&gt;&lt;/colgroup&gt;
+&lt;tbody valign="top"&gt;
+&lt;tr&gt;&lt;td class="label"&gt;[18]&lt;/td&gt;&lt;td&gt;&lt;em&gt;(&lt;a class="fn-backref" href="#footnote-reference-3"&gt;1&lt;/a&gt;, &lt;a class="fn-backref" href="#footnote-reference-22"&gt;2&lt;/a&gt;)&lt;/em&gt; &lt;a class="reference external" href="attachments/bigger_is_better/scripts/maths_progress_plot.py"&gt;maths_progress_plot.py&lt;/a&gt;
+(FrontierMath), &lt;a class="reference external" href="attachments/bigger_is_better/scripts/trends_training_cost.py"&gt;trends_training_cost.py&lt;/a&gt;
+(training cost), &lt;a class="reference external" href="attachments/bigger_is_better/scripts/pareto_2026_plot.py"&gt;pareto_2026_plot.py&lt;/a&gt;
+(quality vs price) and &lt;a class="reference external" href="attachments/bigger_is_better/scripts/openrouter_usage_plot.py"&gt;openrouter_usage_plot.py&lt;/a&gt;
+(usage and open-weight share), with the data sources documented in
+each script’s docstring.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+</content><category term="science"></category><category term="machine learning"></category><category term="AI"></category><category term="research"></category><category term="science"></category></entry><entry><title>New results: many cross-validating splits are more useful than expected</title><link href="https://gael-varoquaux.info/science/new-results-many-cross-validating-splits-are-more-useful-than-expected.html" rel="alternate"></link><published>2026-12-05T00:00:00+01:00</published><updated>2026-12-05T00:00:00+01:00</updated><author><name>Gaël Varoquaux</name></author><id>tag:gael-varoquaux.info,2026-12-05:/science/new-results-many-cross-validating-splits-are-more-useful-than-expected.html</id><summary type="html">&lt;p&gt;Machine learning progresses through benchmarks, driving acceptance of new
 algorithms. But this measure is noisy, and –though many do not realize–
 the evaluation of algorithm is often a bottleneck. Studying a old tool of
 machine learning, &lt;strong&gt;cross-validation&lt;/strong&gt;, our NeurIPS paper shows that it

@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gaël Varoquaux, computer / data / health science">
+
+        <link rel="alternate"  href="https://gael-varoquaux.info/feeds/all.atom.xml" type="application/atom+xml" title="Gaël Varoquaux Full Atom Feed"/>
+
+        <title>Did bigger-is-better AI age well? Revisiting our price-of-scale paper -- Gaël Varoquaux: computer / data / health science</title>
+
+    <link href="https://mastodon.social/@GaelVaroquaux" rel="me">
+
+    <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/pure/0.3.0/pure-min.css">
+    <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.0/css/all.min.css">
+    <link rel="stylesheet" href="https://gael-varoquaux.info/theme/css/pure.css">
+
+    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.0.3/jquery.min.js"></script>
+    <!-- OpenGraph -->
+	<meta property="og:type" content="article" />
+	<meta property="og:url" content="https://gael-varoquaux.info/science/bigger-is-better-revisited.html" />
+	<meta property="og:title" content="Did bigger-is-better AI age well? Revisiting our price-of-scale paper" />
+	<meta property="og:description" content="Note Two years ago, Sasha Luccioni, Meredith Whittaker, and myself wrote a paper analysing the “bigger is better” paradigm in AI. We argued that the race to scale rested on a simplified story..." />
+	<meta property="og:image" content="attachments/bigger_is_better/fig_maths_progress.png" />
+	<meta property="og:site_name" content="Gaël Varoquaux" />
+    <meta property="og:logo" content="https://gael-varoquaux.info/images/gael.png" />
+</head>
+
+<body>
+<div class="pure-g-r" id="layout">
+    <div class="sidebar sidebar-article pure-u">
+        <header class="header-article">
+            <hgroup>
+                <a href="https://gael-varoquaux.info">
+		    <img class="avatar" alt="Gaël Varoquaux" 
+                     src="https://gael-varoquaux.info/images/gael.png">
+                </a>
+                <a href="https://gael-varoquaux.info" class="article-info">
+		    <h2 class="article-info">Gaël Varoquaux</h2>
+		</a>
+                <p>Mon 28 December 2026</p>
+                <a href="/">&larr;Home</a>
+            </hgroup>
+        </header>
+    </div>
+    <div class="pure-u">
+        <div class="content">
+            <section class="post">
+                <header class="post-header">
+                    <h1>Did bigger-is-better AI age well? Revisiting our price-of-scale paper</h1>
+                        <p class="post-meta">
+                            under                                 <a class="post-category" href="https://gael-varoquaux.info/tag/machine-learning.html">machine learning</a>
+                                <a class="post-category" href="https://gael-varoquaux.info/tag/ai.html">AI</a>
+                                <a class="post-category" href="https://gael-varoquaux.info/tag/research.html">research</a>
+                                <a class="post-category" href="https://gael-varoquaux.info/tag/science.html">science</a>
+		    <span class="readtime">
+			&nbsp Read time: 12 min.
+		    </span>
+<!--<script src="https://apis.google.com/js/platform.js" async defer></script>-->
+<span class="social_links">
+<!--<a href="http://twitter.com/share" class="twitter-share-button" data-count="horizontal" data-via="GaelVaroquaux">Tweet</a><script type="text/javascript" src="http://platform.twitter.com/widgets.js" async defer></script>
+-->
+<!-- Place this tag where you want the +1 button to render. -->
+<span class="g-plusone" data-size="medium"></span>
+</span>                        </p>
+                </header>
+            </section>
+            <div class="admonition note">
+<p class="first admonition-title">Note</p>
+<p class="last">Two years ago, Sasha Luccioni, Meredith Whittaker, and myself wrote
+a paper analysing the “bigger is better” paradigm in AI. We argued
+that the race to scale rested on a simplified story about progress,
+and that its costs were unsustainable. In this post, I revisite the
+claims with two years of data. I find that the bill kept growing as
+expected, scale did deliver spectacular research results, but these
+remained feats, and the market is shifting to cheap, open, small
+models. Our argument that what matters in AI is the scale-performance
+tradeoff is more important than ever.</p>
+</div>
+<div class="contents topic" id="contents">
+<p class="topic-title"><a class="reference internal" href="#top">Contents</a></p>
+<ul class="simple">
+<li><a class="reference internal" href="#the-race-for-scale-continued-justified-by-impressive-feats" id="toc-entry-1">The race for scale continued, justified by impressive feats</a></li>
+<li><a class="reference internal" href="#and-the-bill-kept-growing" id="toc-entry-2">And the bill kept growing</a></li>
+<li><a class="reference internal" href="#but-buyers-choose-quality-at-a-given-price" id="toc-entry-3">But buyers choose quality at a given price</a></li>
+<li><a class="reference internal" href="#what-we-got-right-and-what-we-missed" id="toc-entry-4">What we got right, and what we missed</a></li>
+<li><a class="reference internal" href="#three-years-on-tradeoffs-drive-the-r-d-agenda" id="toc-entry-5">Three years on: tradeoffs drive the R&amp;D agenda</a></li>
+<li><a class="reference internal" href="#so-what-did-2-years-of-ai-evolution-tell-us" id="toc-entry-6">So, what did 2 years of AI evolution tell us?</a></li>
+</ul>
+</div>
+<p>Two years ago, during the Christmas break, Meredith Whittaker, Sasha
+Luccioni and I finished our paper <em>“Hype, Sustainability, and the Price
+of the Bigger-is-Better Paradigm in AI”</em> <a class="footnote-reference" href="#paper" id="footnote-reference-1">[1]</a>. Our points were that
+the bigger-is-better story (that AI progress comes from ever larger
+models trained on ever more data <a class="footnote-reference" href="#bitter" id="footnote-reference-2">[2]</a>) is a simplified narrative
+that ignores other sources of progress, and that it focuses research on
+the problems that scale can solve, at a cost that could not be sustained.
+Does this still hold? Here is an updated analysis: the data of the past
+two years has a lot to say.</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+<div class="section" id="the-race-for-scale-continued-justified-by-impressive-feats">
+<h2><a class="toc-backref" href="#toc-entry-1">The race for scale continued, justified by impressive feats</a></h2>
+<div class="figure align-right">
+<img alt="" src="attachments/bigger_is_better/fig_maths_progress.png" />
+<p class="caption">Best score on FrontierMath by model release date. Data: Epoch AI,
+corrected sets. The scripts regenerating the figures of this post
+are attached to it <a class="footnote-reference" href="#scripts" id="footnote-reference-3">[18]</a>.</p>
+</div>
+<p>The most visible change is that the frontier moved, spectacularly, on
+research-level mathematics. Epoch AI’s FrontierMath benchmark is made
+of unpublished problems from working research mathematicians. At its
+launch, in November 2024, the best models solved fewer than 2% of the
+problems. Two years later, the best scores exceed 95% on the first
+three tiers, and the hardest tier, introduced in April 2025 with about
+5% solved, was fully solved by September 2026.</p>
+<p>Results went beyond benchmarks. AlphaEvolve improved the best known
+bound on Erdős’s minimum-overlap problem, and about ten open problems of the Erdős list have since
+been resolved with AI assistance <a class="footnote-reference" href="#erdos" id="footnote-reference-4">[3]</a>. OpenAI announced a proof
+that Navier–Stokes flows develop singularities, obtained with up to
+ten thousand AI agents and formalized in the Lean proof assistant
+<a class="footnote-reference" href="#navier" id="footnote-reference-5">[5]</a>. In November, Levent Alpöge published a proof of the Riemann
+hypothesis, developed with Claude and certified within a day by the
+Lean community <a class="footnote-reference" href="#riemann" id="footnote-reference-6">[6]</a>. These are genuine results where big AI paid
+off.</p>
+<p>Indeed, these records did not come from modest machines. They belong to the
+largest models on the market. GPT-6 Astra, the system that solved the
+last outstanding FrontierMath problems in September, was trained on an
+estimated 9.4 x 10^26 FLOP, about forty-five times the training
+compute of GPT-4 three and a half years earlier <a class="footnote-reference" href="#epoch-models" id="footnote-reference-7">[4]</a>. The
+Riemann proof was carried by Claude, one of the largest commercial
+systems; its released form spans seventeen million lines of Lean,
+backed by an estimated 250,000 pages of machine-generated mathematics
+<a class="footnote-reference" href="#riemann" id="footnote-reference-8">[6]</a>.</p>
+<p>They are, however, feats. They say little about the tasks for which
+organizations actually buy AI: drafting, coding, classifying,
+searching.</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+</div>
+<div class="section" id="and-the-bill-kept-growing">
+<h2><a class="toc-backref" href="#toc-entry-2">And the bill kept growing</a></h2>
+<p>The claim of our paper that aged best – unfortunately – concerns
+cost. Training compute for frontier models has kept growing by a factor
+4 to 5 per year, faster than hardware improves; the amortized cost of
+the largest training runs grows by 2.4x per year (3.5x on a broader
+accounting) <a class="footnote-reference" href="#epoch-trends" id="footnote-reference-9">[7]</a>. GPT-4’s training run, estimated at about
+$40m in 2023, is now a mid-tier budget: the most expensive runs to
+date, Grok 4 and GPT-4.5, cost near $400m, and Epoch AI projects that
+the biggest will pass $1bn by 2027.</p>
+<div class="figure align-center">
+<img alt="" src="attachments/bigger_is_better/fig_trends_cost.png" style="width: 60%;" />
+<p class="caption">Training cost of AI systems with a published estimate, in constant
+2023 dollars. Data: Epoch AI models database, December 2026.</p>
+</div>
+<p>Electricity tells the same story on the scale of power grids. The IEA
+estimated that data centres consumed 415 TWh in 2024, about 1.5% of the
+world’s electricity, and expects that to double by 2030, to 945 TWh,
+more than Japan consumes. AI-optimised data centres drive the growth:
+their demand should quadruple by 2030, and in the United States data
+centres already account for about half of the growth in electricity
+demand <a class="footnote-reference" href="#iea" id="footnote-reference-10">[8]</a>.</p>
+<p>Efficiency does keeps improving, and demand eats it, as we predicted. On
+OpenRouter, a large inference marketplace, the number of tokens served
+grew 44-fold in 2026 while the price per token fell by 83%; spending
+still grew 7.6-fold <a class="footnote-reference" href="#jevons" id="footnote-reference-11">[9]</a>. Better algorithms have so far meant more
+AI, not less electricity: the rebound effect we were worried about.</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+</div>
+<div class="section" id="but-buyers-choose-quality-at-a-given-price">
+<h2><a class="toc-backref" href="#toc-entry-3">But buyers choose quality at a given price</a></h2>
+<div class="figure align-right">
+<img alt="" src="attachments/bigger_is_better/fig_pareto_2026.png" style="width: 90%;" />
+<p class="caption">Quality (Artificial Analysis intelligence index) against input
+price; each dot is a model, colored by release date. Data:
+OpenRouter, December 2026.</p>
+</div>
+<p>While scale dominated the news, the market moved otherwise. A buyer is
+indeed not driven by model size, but quality, and price matters.
+On the Artificial Analysis intelligence index, the Pareto front – the
+cheapest model reaching each quality level – has moved up every
+period, in every domain we checked. Over six months, the same price
+bought 2.5 times the quality.</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+<p>Inspecting the consumption of tokens on openrouter reveals the choices of
+users. The largest traffic sits on models costing a few cents per million
+tokens, DeepSeek V4.1 Flash at $0.04 and GLM 5.3 Flash at $0.06. Of the
+ten highest-scoring models on the intelligence index, only two took more
+than 1% of November’s tokens <a class="footnote-reference" href="#openrouter" id="footnote-reference-12">[10]</a>. Open-weight models went from
+a third to three quarters of tokens served in twelve months, with peaks
+above 80%; spending on them lags, near 29% <a class="footnote-reference" href="#state-of-ai" id="footnote-reference-13">[11]</a>.</p>
+<div class="figure align-center">
+<img alt="" src="attachments/bigger_is_better/fig_usage_price.png" style="width: 70%;" />
+<p class="caption">Weekly token volume on OpenRouter by model, December 2025 to
+November 2026, colored by input price. Inset: share of tokens served
+by open-weight models. Data: OpenRouter.</p>
+</div>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+<div class="figure align-right">
+<img alt="" src="attachments/bigger_is_better/epoch_eci_laptop.jpg" />
+<p class="caption">Frontier capability reaches small open models in about a year.
+Chart: <a class="reference external" href="https://x.com/EpochAIResearch/status/2135477104666108415">Epoch AI</a>,
+December 2026.</p>
+</div>
+<p>Frontier capability do not stay exclusive for long. On Epoch’s
+capabilities index, small-ish open-weight models – under 40bn parameters,
+that fits on a high-end laptop – have matched the best frontier models
+about eleven months after their release. In December, Meta’s
+30bn-parameter Muse Glimmer 1.5 scored near GPT-5.2 Pro, released
+eleven months earlier <a class="footnote-reference" href="#epoch-tweet" id="footnote-reference-14">[12]</a>. Accuracy of open models at or below 9bn parameters on the
+hardest MATH problems went from 2% to 50% in fourteen months, and the
+best model under $0.1 per million tokens went from a score of 4 to 47
+in sixteen months <a class="footnote-reference" href="#tulu" id="footnote-reference-15">[13]</a>.</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+</div>
+<div class="section" id="what-we-got-right-and-what-we-missed">
+<h2><a class="toc-backref" href="#toc-entry-4">What we got right, and what we missed</a></h2>
+<p>Three claims of our paper held. <strong>The unsustainable trajectory</strong>: see the
+terawatt-hours and the capital expenditure above. <strong>The limited need for
+scale</strong>: most tokens now serve cheap, open, small models.
+<strong>Purpose-specific beats generic</strong>: recent work shows that small models,
+given an automatically adapted harness of instructions, tools and
+orchestration, recover about 90% of frontier performance on routine
+business tasks at about 4% of the cost <a class="footnote-reference" href="#harness" id="footnote-reference-16">[14]</a>. This fits a wider
+picture in which AI systems mix models of many sizes, routing easy
+queries to small ones, escalating the hard ones, distilling the large
+into the small <a class="footnote-reference" href="#small-survey" id="footnote-reference-17">[15]</a>.</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+<p>While we argued that scale comes with diminishing returns, I agree that
+scale delivered, on research mathematics.</p>
+<p>However, deeper scrutiny reveals a more nuanced picture than big AI being
+the sole driver of these successes in maths. Human checks were repeatedly
+necessary. OpenAI’s Lean proof of Navier–Stokes
+mistranslates its own prose proof in places <a class="footnote-reference" href="#navier" id="footnote-reference-18">[5]</a>. And the Riemann
+proof, while correct, was released as seventeen million lines of
+machine-checked code, an object no human could read. It became usable
+mathematics only in the following weeks, through the work of a loose,
+worldwide collective of mathematicians, themselves assisted by AI
+tools: they audited what the code actually proved, trimmed millions of
+lines, and reduced it to a 300,000-line distillation from which the
+first readable proofs are now written <a class="footnote-reference" href="#riemann" id="footnote-reference-19">[6]</a>. Verification and
+understanding still ran through people.</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+<p>A key message of our paper, that I feel is still of uttermost importance,
+is <strong>concentration of power</strong>. Training frontier models takes commitments
+of hundreds of billions of dollars and gigawatts of power. But here the
+unfolding story is nuanced: deployment has diffused. Open weights,
+independent hosting providers, and models out of Chinese labs now carry
+most of the traffic of the largest open marketplace. The capital is
+concentrated; the usage much less so.</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+</div>
+<div class="section" id="three-years-on-tradeoffs-drive-the-r-d-agenda">
+<h2><a class="toc-backref" href="#toc-entry-5">Three years on: tradeoffs drive the R&amp;D agenda</a></h2>
+<p>Keeping in mind the tradeoffs suggests the developments crucial to the
+technological landscape:</p>
+<p><strong>Mid-sized models as a first-class target.</strong> The cheap end of the
+frontier is where quality moves fastest, and it is where most usage
+sits. Progress there – better data recipes, distillation, in-context
+learning – benefits everyone, not only those who can afford the race.</p>
+<p><strong>Harnesses, not only weights.</strong> If automated harness adaptation buys
+90% of frontier performance at 4% of the cost <a class="reference external" href="https://arxiv.org/abs/2607.08938">[Yang et al, 2026]</a>, then instructions, tools, and
+orchestration loops carry much of the value. They are also where labs
+without frontier budgets can develop solutions beyond scale: harnesses
+are cheap to build, iterate, and share.</p>
+<p><strong>Evaluations that report cost.</strong> Our paper’s simplest recommendation
+aged best: publish compute and cost next to accuracy. Benchmarks that
+ignore price increasingly describe a market nobody shops in.</p>
+<p>And throughout, build open: models, but also recipes, harnesses and
+evaluations. These are the parts that turn a model into a useful tool or
+a product, the last mile to bring value.</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+</div>
+<div class="section" id="so-what-did-2-years-of-ai-evolution-tell-us">
+<h2><a class="toc-backref" href="#toc-entry-6">So, what did 2 years of AI evolution tell us?</a></h2>
+<p>Three central claims of our paper have been important factors of the
+recent dynamics in AI: <em>1)</em> The unsustainable cost, and worse than we
+wrote; <em>2)</em> The narrow focus of the narrative on scale, which is
+important for the frontier but less for the market; <em>3)</em> The
+concentration of power, where the capital is still concentrated, bit less
+the usage.</p>
+<p>Bigger is better is a tradeoff, not a race. At the frontier, scale buys
+records; for the rest of the market, time buys the same capability for
+less. The price of the paradigm is now counted in terawatt-hours; the
+alternative is counted in tokens. The science of measurement
+<a class="footnote-reference" href="#measurement-science" id="footnote-reference-20">[16]</a> adds a caution as the field chooses its metrics:
+when a measure becomes a target, it ceases to be a good measure
+<a class="footnote-reference" href="#goodhart" id="footnote-reference-21">[17]</a>. Whether
+the next three years optimize for value rather than for size
+will be central to the impact of AI.</p>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+<div class="topic">
+<p class="topic-title">The paper and the figures</p>
+<p>The paper: <em>“Hype, Sustainability, and the Price of the
+Bigger-is-Better Paradigm in AI”</em>, FAccT 2025 (<a class="reference external" href="https://dl.acm.org/doi/10.1145/3715275.3732006">ACM</a>, <a class="reference external" href="https://arxiv.org/abs/2409.14160">arXiv</a>). The figures of this post can be
+regenerated from the attached scripts <a class="footnote-reference" href="#scripts" id="footnote-reference-22">[18]</a> ; the data come
+from Epoch AI and OpenRouter, accessed December 2026.</p>
+</div>
+<div class="topic">
+<p class="topic-title">Related posts</p>
+<ul class="simple">
+<li><a class="reference external" href="./will-intellectual-bulldozers-solve-math.html">Will intellectual bulldozers solve math?</a>, on the Erdős
+results</li>
+<li><a class="reference external" href="./how-much-plagiarism-is-there-in-the-mathematical-genius-of-big-ai.html">How much plagiarism is there in the mathematical genius of big
+AI?</a></li>
+</ul>
+</div>
+<table class="docutils footnote" frame="void" id="paper" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#footnote-reference-1">[1]</a></td><td>Varoquaux, Luccioni, Whittaker, <em>Hype, Sustainability, and
+the Price of the Bigger-is-Better Paradigm in AI</em>, ACM FAccT 2025
+(<a class="reference external" href="https://dl.acm.org/doi/10.1145/3715275.3732006">doi:10.1145/3715275.3732006</a>,
+<a class="reference external" href="https://arxiv.org/abs/2409.14160">arXiv:2409.14160</a>).</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="bitter" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#footnote-reference-2">[2]</a></td><td>The two quotes that anchor the narrative: Krizhevsky,
+Sutskever and Hinton (2012), “our results can be improved simply by
+waiting for faster GPUs and bigger datasets”; R. Sutton, <em>The bitter
+lesson</em> (2019), “leveraging computation is ultimately the most
+effective”.</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="erdos" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#footnote-reference-4">[3]</a></td><td><em>AlphaEvolve</em> (<a class="reference external" href="https://arxiv.org/abs/2506.13131">arXiv:2506.13131</a>) improved the best known bound
+on the minimum-overlap problem. The open Erdős problems are tracked
+at <a class="reference external" href="https://www.erdosproblems.com/">erdosproblems.com</a>; about ten
+have been resolved with AI assistance so far.</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="epoch-models" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#footnote-reference-7">[4]</a></td><td>Epoch AI models database, December 2026 export:
+GPT-6 Astra (September 2026) at 9.4 x 10<sup>26</sup> FLOP of training
+compute, GPT-4 (March 2023) at 2.1 x 10<sup>25</sup> FLOP. Per Epoch
+AI, the last outstanding FrontierMath Tier-4 problems were solved by
+GPT-6 Astra.</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="navier" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label">[5]</td><td><em>(<a class="fn-backref" href="#footnote-reference-5">1</a>, <a class="fn-backref" href="#footnote-reference-18">2</a>)</em> OpenAI, <em>On the Navier–Stokes Millennium Prize Problem</em>,
+September 2026, with up to 10,000 agents and a Lean formalization.
+An arXiv note later found that the Lean proof mistranslates the
+prose proof in places. Alpöge and Buckmaster subsequently released a
+proof of unforced blowup. Background: <em>Navier–Stokes priority
+controversy</em> (Wikipedia).</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="riemann" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label">[6]</td><td><em>(<a class="fn-backref" href="#footnote-reference-6">1</a>, <a class="fn-backref" href="#footnote-reference-8">2</a>, <a class="fn-backref" href="#footnote-reference-19">3</a>)</em> Announced on November 20, 2026 by L. Alpöge, developed
+with Claude: RH and GRH for Dirichlet L-functions, as ~17m lines of
+Lean (<a class="reference external" href="https://alpo.ge/remark.pdf">statement</a>). Certified on
+November 21 by the Lean and Mathlib communities: all 175,187 modules
+replayed through the kernel, an independent kernel, and a check that
+the proved statement matches Mathlib’s (<a class="reference external" href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/">Lean community post</a>;
+see also <a class="reference external" href="https://doi.org/10.1038/d41586-026-03812-7">Nature</a>). It
+became usable through a collective effort: “Lean golf” trimmed ~30%
+of it in days, and Luke Sernau’s 300,000-line distillation
+(<a class="reference external" href="https://github.com/lsernau/grh-lean">github.com/lsernau/grh-lean</a>), of which only ~122k lines
+are the new argument, now carries the first readable written proofs
+(B. Liu, November 2026). Account of the effort: <em>Science</em>, “Inside
+the global effort to make sense of AI’s massive Riemann proof”,
+November 30, 2026.</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="epoch-trends" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#footnote-reference-9">[7]</a></td><td><a class="reference external" href="https://epoch.ai/trends">Epoch AI, Trends</a>:
+frontier training compute grows 4-5x per year since 2020; training
+cost 3.5x per year (2.4x on amortized hardware and energy since
+2016); the largest runs projected past $1bn by 2027.</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="iea" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#footnote-reference-10">[8]</a></td><td>IEA, <em>Energy and AI</em> (2025): data centres at 415 TWh in 2024,
+945 TWh by 2030, above Japan’s consumption; AI-optimised data
+centres x4 by 2030. IEA, <em>Electricity 2026</em>: in the US, data centres
+near half of electricity-demand growth to 2030; 2025 saw +17%
+demand, $565bn invested.</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="jevons" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#footnote-reference-11">[9]</a></td><td>OpenRouter, <em>Is Jevons paradox holding?</em> (November 2026):
+tokens x44 in 2026, price per token -83%, spend x7.6.</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="openrouter" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#footnote-reference-12">[10]</a></td><td>OpenRouter rankings and benchmarks, accessed December
+2026: DeepSeek V4.1 Flash ($0.04 per million input tokens) and GLM
+5.3 Flash ($0.06) carry the largest traffic; of the ten best models
+on the AA intelligence index, only two took more than 1% of
+November tokens.</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="state-of-ai" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#footnote-reference-13">[11]</a></td><td>OpenRouter, <em>State of AI 2026</em> (December 2026):
+open-weight models served 31% of tokens in December 2025, 78% in
+November 2026, but only ~29% of spending.</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="epoch-tweet" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#footnote-reference-14">[12]</a></td><td>Epoch AI, December 22, 2026, on X
+(<a class="reference external" href="https://x.com/EpochAIResearch/status/2135477104666108415">&#64;EpochAIResearch</a>):
+open-weight models under 40bn parameters match the frontier about
+11 months later on the Epoch Capabilities Index; Meta’s Muse Glimmer
+1.5 (30bn) scores near GPT-5.2 Pro of eleven months earlier and
+fits on a 48GB MacBook at 4-bit precision.</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="tulu" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#footnote-reference-15">[13]</a></td><td>MATH numbers: Open-LLM-Leaderboard v2, open models of 9bn
+parameters and below, 2023-2025; the jump owes much to open recipes
+such as Tülu 3. Index numbers: Artificial Analysis intelligence
+index, models under $0.1 per million tokens, August 2025 - December
+2026.</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="harness" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#footnote-reference-16">[14]</a></td><td><em>Better Harnesses, Smaller Models</em> (<a class="reference external" href="https://arxiv.org/abs/2607.08938">arXiv:2607.08938</a>): automatically adapted
+harnesses let small-model agents recover ~90% of large-model
+performance at ~4% of the cost on business tasks.</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="small-survey" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#footnote-reference-17">[15]</a></td><td>Chen and Varoquaux, <em>What is the role of small
+models in the LLM era: a survey</em>, Computational Linguistics, 2025.</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="measurement-science" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#footnote-reference-20">[16]</a></td><td>Defining measurements to genuinely capture
+real-world relationships is hard in-itself <a class="reference external" href="https://plato.stanford.edu/entries/measurement-science/">Stanford Encyclopedia of
+Philosophy</a></td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="goodhart" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label"><a class="fn-backref" href="#footnote-reference-21">[17]</a></td><td>Goodhart’s law. C. Goodhart, <em>Problems of Monetary
+Management: The UK Experience</em>, Reserve Bank of Australia (1975);
+the catchy wording is M. Strathern’s, <em>‘Improving ratings’: audit in
+the British University system</em>, European Review 5, 305-321 (1997)
+(<a class="reference external" href="https://doi.org/10.1017/S1062798700002660">doi:10.1017/S1062798700002660</a>).</td></tr>
+</tbody>
+</table>
+<table class="docutils footnote" frame="void" id="scripts" rules="none">
+<colgroup><col class="label" /><col /></colgroup>
+<tbody valign="top">
+<tr><td class="label">[18]</td><td><em>(<a class="fn-backref" href="#footnote-reference-3">1</a>, <a class="fn-backref" href="#footnote-reference-22">2</a>)</em> <a class="reference external" href="attachments/bigger_is_better/scripts/maths_progress_plot.py">maths_progress_plot.py</a>
+(FrontierMath), <a class="reference external" href="attachments/bigger_is_better/scripts/trends_training_cost.py">trends_training_cost.py</a>
+(training cost), <a class="reference external" href="attachments/bigger_is_better/scripts/pareto_2026_plot.py">pareto_2026_plot.py</a>
+(quality vs price) and <a class="reference external" href="attachments/bigger_is_better/scripts/openrouter_usage_plot.py">openrouter_usage_plot.py</a>
+(usage and open-weight share), with the data sources documented in
+each script’s docstring.</td></tr>
+</tbody>
+</table>
+</div>
+
+            <div class="hr" style="margin-bottom: -.5em;"></div>
+<!--<script src="https://apis.google.com/js/platform.js" async defer></script>-->
+<span class="social_links">
+<!--<a href="http://twitter.com/share" class="twitter-share-button" data-count="horizontal" data-via="GaelVaroquaux">Tweet</a><script type="text/javascript" src="http://platform.twitter.com/widgets.js" async defer></script>
+-->
+<!-- Place this tag where you want the +1 button to render. -->
+<span class="g-plusone" data-size="medium"></span>
+</span>            <a href="#" class="go-top">Go Top</a>
+<footer class="footer">
+    <p>&copy; Gaël Varoquaux &ndash;
+        Built with <a href="https://github.com/PurePelicanTheme/pure">Pure Theme</a>
+        for <a href="http://blog.getpelican.com/">Pelican</a>
+    &ndash;
+    <a href="https://gael-varoquaux.info/legal.html">Mentions légales</a>
+    </p>
+</footer>        </div>
+    </div>
+</div>
+    <script
+src="//cdnjs.cloudflare.com/ajax/libs/fitvids/1.0.1/jquery.fitvids.min.js"></script>
+    <script>
+        $(document).ready(function(){
+            $(".content").fitVids();
+        });
+    </script>
+    <script>
+    // Highlight the current section in the TOC
+(function () {
+    'use strict';
+    var SectionScroller = {
+        anchorTops: [],
+
+        el: {
+            anchors: document.querySelectorAll('.toc-backref'),
+            anchorLinks: document.querySelectorAll('a.reference.internal')
+        },
+        
+        forEach: function(array, callback, scope) {
+            for (var i = 0, ii = array.length; i < ii; i++) {
+                callback.call(scope, i, array[i]);
+            }
+        },
+
+        throttle: function (fn, threshhold, scope) {
+          threshhold = threshhold || (threshhold = 250);
+          var last;
+          var deferTimer;
+          return function () {
+            var context = scope || this;
+            var now = +new Date();
+            var args = arguments;
+            if (last && now < last + threshhold) {
+              // hold on to it
+              clearTimeout(deferTimer);
+              deferTimer = setTimeout(function () {
+                last = now;
+                fn.apply(context, args);
+              }, threshhold);
+            } else {
+              last = now;
+              fn.apply(context, args);
+            }
+          };
+        },
+        
+        mathSign: function (x) {
+            x = +x; // convert to a number
+            if (x === 0 || isNaN(x)) {
+                return x;
+            }
+            return x > 0 ? 1 : -1;
+        },
+
+        anchorGetter: function () {
+            var SS = SectionScroller;
+            for (var i = 0, max = SS.el.anchors.length; i < max; i++) {
+                SS.anchorTops[i] = SS.el.anchors[i].offsetTop;
+            }
+            for (var j = 0, jj = SS.anchorTops.length; j < jj; j++) {
+                if (SS.anchorTops[j] - 350 < window.scrollY) {
+                    for (var x = 0, xx = SS.el.anchors.length; x < xx; x++) {
+                        SS.el.anchorLinks[x].classList.remove('selected');
+                    }
+                    SS.el.anchorLinks[j].classList.add('selected');
+                }
+            }
+        },
+        
+        smooth: function (e) {
+            var id = e.currentTarget.getAttribute('href');
+            var node = document.querySelector(id);
+            var nodeTop = node.offsetTop;
+            var winTop = window.scrollY;
+            var sign = SectionScroller.mathSign(nodeTop);
+            var scrollAmnt;
+            var down; 
+            if (nodeTop > winTop) {
+                down = true;
+                scrollAmnt = nodeTop - winTop;
+            } else {
+                down = false;
+                scrollAmnt = Math.abs(winTop - nodeTop);
+            }
+            
+            var scroller = function () {
+                if (down) {
+                    window.scrollTo(0, window.scrollY + 1);
+                } else {
+                    window.scrollTo(0, window.scrollY - 1);
+                }
+                scrollAmnt--;
+                if (scrollAmnt > 0)  {
+                    window.requestAnimationFrame(scroller);
+                }
+            };
+            window.requestAnimationFrame(scroller);
+            e.preventDefault();
+        },
+        
+        smoothScroll: function(e) {
+            var id = e.currentTarget.getAttribute('href');
+            var node = document.querySelector(id);
+            var scrollContainer = node;
+            do { //find scroll container
+                scrollContainer = scrollContainer.parentNode;
+                if (!scrollContainer) return;
+                scrollContainer.scrollTop += 1;
+            } while (scrollContainer.scrollTop === 0);
+
+            var targetY = 0;
+            do { //find the top of target relatively to the container
+                if (node == scrollContainer) break;
+                targetY += node.offsetTop;
+            } while (node === node.offsetParent);
+
+            var scroll = function(c, a, b, i) {
+                i++; if (i > 30) return;
+                c.scrollTop = a + (b - a) / 30 * i;
+                setTimeout(function(){ scroll(c, a, b, i); }, 20);
+            };
+            // start scrolling
+            scroll(scrollContainer, scrollContainer.scrollTop, targetY, 0);
+            e.preventDefault();
+        },
+
+        events: function () {
+            var SS = SectionScroller;
+            window.addEventListener('scroll', SS.throttle(SS.anchorGetter, 150));
+            SS.forEach(SS.el.anchorLinks, function (index, link) {
+                link.addEventListener('click', SS.smooth);
+            });
+        },
+
+        init: function () {
+            SectionScroller.anchorGetter();
+            SectionScroller.events();
+        }
+    };
+
+    SectionScroller.init();
+})();
+</script>
+    <script>
+        var $top = $('.go-top');
+
+        // Show or hide the sticky footer button
+        $(window).scroll(function() {
+            if ($(this).scrollTop() > 200) {
+                $top.fadeIn(200);
+            } else {
+                $top.fadeOut(200);
+            }
+        });
+
+        // Animate the scroll to top
+        $top.click(function(event) {
+            event.preventDefault();
+            $('html, body').animate({scrollTop: 0}, 300);
+        })
+
+        // Makes sure that the href="#" attached to the <a> elements
+        // don't scroll you back up the page.
+        $('body').on('click', 'a[href="#"]', function(event) {
+            event.preventDefault();
+        });
+    </script>
+    <script  language="JavaScript" type="text/javascript">
+    /* From http://evirtus.net/pub/eflickrstream.asp */
+    /* Global variables */
+    var bolOnLoadRun=false;
+    var bolFlickrRun=false;
+    var objFlickrOutput=null;
+    
+    /* OnLoad events */
+    window.onload = function() {
+    bolOnLoadRun=true;
+    if (! /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ) {
+	eFlickrStream();
+    };
+    }
+    
+    /*
+    eFlickrStream - Lovely, lovely photos! :-)
+    - 02.08.2007 @ 14:33: Initial version
+    */
+    function eFlickrStream() {
+    if (!bolFlickrRun ) { return false; } else { bolFlickrRun=false; }
+    if ((!document.createElement) && (!document.getElementById) && (!document.getElementsByTagName) ) { return false; }// Test for required browser capabilities
+    
+    /*   *** Options/start ***   */
+    var strTarget='flickrstream';// Target container for the flickr badge (must allready exist in the document)
+    /*   *** Options/end ***     */
+    
+    if (!document.getElementById(strTarget)){return false;}// Exsist if target doesn't exsist
+    
+    var objTarget=document.getElementById(strTarget);
+    objTarget.appendChild(objFlickrOutput);// Append output
+    
+    objFlickrOutput=null;// We're done, delete stored variable value
+    objFlickr=null;
+    }
+    
+    /*
+    jsonFlickrFeed - Triggered when the Flickr json "feed" is loaded, generates Flickr photos output list item (Deefer "trigger method" from Patrick Quinn-Graham's DOM Flickr Badge)
+    - 02.08.2007 @ 14:33: Initial version
+    - 23.11.2007 @ 08:24: Updated to use eSetAttr(), enables the flickr link in IE
+    - 29.11.2007 @ 05:52: Some changes for easier configuration (of both options and text-strings)
+    */
+    function jsonFlickrFeed(objFlickr) {
+    if ((!document.createElement) && (!document.getElementById) && (!document.getElementsByTagName) ) { return false; }// Test for required browser capabilities
+    
+    /*   *** Options/start ***   */
+    var intMaxImages=10;// Maximum number of images to show (1-20)
+    var bolThumbSquare=true;// Load the square thumbnails
+    var intThumbWidth=75;// Thumbnail width (omitted if set to "0")
+    var strLightbox='flickrstream';// Lightbox "group name" (define to mark the thumbnails for lightbox usage, adds rel="lightbox[value]" to image links)
+    var strImgAlt='[title]';// Alternative title for images ("[title]" will be replaced by image title)
+    var strImgLinkTitle='View a larger version of \"[title]\"';// Link title for the image link
+    /*   *** Options/end ***     */
+    
+    var objElm,objTxt,objImg,objLnk,objTmp,strTmp;
+    var intPhotos=objFlickr.items.length;
+    var objOut=document.createElement('ul');
+    objOut.setAttribute('class','flickrlist');
+    
+    for (var iCntA=0; ( (iCntA<intPhotos) && (iCntA<intMaxImages)); iCntA++) {
+    
+	objElm=document.createElement('li');// Create item container element (<li>)
+    
+	objLnk=document.createElement('a');// Create link (to the large(r) photo)
+	objLnk.setAttribute('href',objFlickr.items[iCntA].link);
+	objLnk.setAttribute('title',strImgLinkTitle.replace('[title]',objFlickr.items[iCntA].title));
+	if (strLightbox!=''){objLnk.setAttribute('rel','lightbox['+strLightbox+']');}// Add relation value for lightbox usage
+    
+	strTmp=objFlickr.items[iCntA].media.m;// Retreive thumbnail URI
+	if (bolThumbSquare){strTmp=strTmp.replace('_m.jpg','_s.jpg');}// Swap default thumbnail for square...
+    
+	objImg=document.createElement('img');// Main thumbnail
+	eSetAttr(objImg,'class','photo');
+	objImg.setAttribute('src',strTmp);
+	objImg.setAttribute('alt',strImgAlt.replace('[title]',objFlickr.items[iCntA].title));
+	if (intThumbWidth!=0){objImg.setAttribute('width',intThumbWidth);}
+    
+	objLnk.appendChild(objImg);// Append thumbnail to link
+	objElm.appendChild(objLnk);// Append link to container (li)
+
+	objOut.appendChild(objElm);// Append container to output object
+	}
+    
+    objFlickrOutput=objOut;// Store output for later use...
+    
+    if (bolOnLoadRun) {
+	eFlickrStream();
+	}
+    else {
+	bolFlickrRun=true;
+	}
+    }
+    
+    /*
+    eSetAttr/eGetAttr - An attempt to tame IE's weird DOM model
+    - 22.11.2007 @ 12:50 - Initial version
+    */
+    function eSetAttr(objTarget,strAttr,strValue) {
+    if (typeof window.attachEvent!='undefined' && typeof window.opera=='undefined') {
+    //    //Set attributes for IE
+	switch (strAttr) {
+	    case('class'):
+		objTarget.setAttribute('className',strValue);
+		break;
+	    case('style'):
+		objTarget.style.cssText=strValue;
+		break;
+	    default:
+		objTarget.setAttribute(strAttr,strValue);
+		break;
+	    }
+	}
+    else {
+    //    //Set attributes for /Other browsers/
+	objTarget.setAttribute(strAttr,strValue);
+	}
+    //66885349@N03
+    }
+    </script>
+    <script type="text/javascript" src="https://api.flickr.com/services/feeds/photos_public.gne?id=66885349@N03&amp;format=json&amp;" defer="defer"></script>
+</body>
+</html>
